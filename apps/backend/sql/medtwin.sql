@@ -1,0 +1,156 @@
+-- ============================================================
+-- MedTwin-AI 数据库初始化脚本
+-- 数据库名: medtwindb
+-- ============================================================
+
+-- 1. 用户表
+CREATE TABLE IF NOT EXISTS users (
+    id BIGSERIAL PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    age INT,
+    gender VARCHAR(10),
+    height FLOAT,           -- 身高 (cm)
+    weight FLOAT,           -- 体重 (kg)
+    family_history TEXT,   -- 家族病史
+    role VARCHAR(20) DEFAULT 'user',  -- 'user' 或 'admin'
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 2. 健康记录表
+CREATE TABLE IF NOT EXISTS health_records (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    blood_pressure VARCHAR(20),    -- 血压，如 "120/80"
+    blood_sugar FLOAT,             -- 血糖 (mmol/L)
+    heart_rate INT,                -- 心率 (bpm)
+    weight FLOAT,                  -- 体重 (kg)
+    sleep_hours FLOAT,             -- 睡眠时长 (小时)
+    exercise_minutes INT,          -- 运动时长 (分钟)
+    record_date DATE NOT NULL,     -- 记录日期
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 3. 体检报告表
+CREATE TABLE IF NOT EXISTS medical_reports (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    report_name VARCHAR(255),       -- 报告名称
+    report_url VARCHAR(500),        -- 文件存储路径/URL
+    file_type VARCHAR(20),         -- 文件类型: pdf, image
+    parsed_data JSONB,              -- OCR解析后的结构化数据
+    health_score FLOAT,            -- 健康评分
+    abnormal_indicators TEXT[],    -- 异常指标列表
+    risk_warnings TEXT[],          -- 风险提示
+    status VARCHAR(20) DEFAULT 'pending',  -- pending, processed, failed
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 4. 症状分析表
+CREATE TABLE IF NOT EXISTS symptom_analysis (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    symptom_text TEXT NOT NULL,     -- 症状描述
+    image_url VARCHAR(500),         -- 症状图片URL
+    duration VARCHAR(50),           -- 持续时间
+    pain_level INT,                -- 疼痛程度 (1-10)
+    ai_result JSONB,               -- AI分析结果（可能疾病、概率等）
+    risk_level VARCHAR(20),        -- 风险等级: low, medium, high
+    suggestions TEXT,              -- 建议处理方式
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 5. 疾病风险预测表
+CREATE TABLE IF NOT EXISTS disease_predictions (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    diabetes_risk FLOAT,          -- 糖尿病风险 (0-1)
+    heart_disease_risk FLOAT,     -- 心血管疾病风险 (0-1)
+    hypertension_risk FLOAT,     -- 高血压风险 (0-1)
+    obesity_risk FLOAT,           -- 肥胖风险 (0-1)
+    input_data JSONB,             -- 预测输入数据快照
+    prediction_date DATE,         -- 预测日期
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 6. 健康干预模拟表
+CREATE TABLE IF NOT EXISTS health_simulations (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    simulation_input JSONB NOT NULL,   -- 模拟输入参数
+    -- 输入参数包括:
+    -- {
+    --   "exercise_minutes": 60,
+    --   "sleep_hours": 8,
+    --   "sugar_intake": 50,
+    --   "daily_calories": 2000
+    -- }
+    simulation_result JSONB,       -- 模拟结果
+    -- 输出结果包括:
+    -- {
+    --   "bmi_change": -0.5,
+    --   "blood_pressure_change": "120/80 -> 118/78",
+    --   "disease_risk_change": { "diabetes": -0.1 }
+    -- }
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 7. AI聊天历史表
+CREATE TABLE IF NOT EXISTS chat_history (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    question TEXT NOT NULL,
+    answer TEXT NOT NULL,
+    metadata JSONB,                -- 额外元数据（如对话轮次、模型版本等）
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ============================================================
+-- 索引优化
+-- ============================================================
+
+-- 用户索引
+CREATE INDEX idx_users_email ON users(email);
+CREATE INDEX idx_users_username ON users(username);
+CREATE INDEX idx_users_role ON users(role);
+
+-- 健康记录索引
+CREATE INDEX idx_health_records_user_id ON health_records(user_id);
+CREATE INDEX idx_health_records_date ON health_records(record_date);
+CREATE INDEX idx_health_records_user_date ON health_records(user_id, record_date);
+
+-- 体检报告索引
+CREATE INDEX idx_medical_reports_user_id ON medical_reports(user_id);
+CREATE INDEX idx_medical_reports_status ON medical_reports(status);
+CREATE INDEX idx_medical_reports_created ON medical_reports(created_at);
+
+-- 症状分析索引
+CREATE INDEX idx_symptom_analysis_user_id ON symptom_analysis(user_id);
+CREATE INDEX idx_symptom_analysis_risk_level ON symptom_analysis(risk_level);
+
+-- 疾病预测索引
+CREATE INDEX idx_disease_predictions_user_id ON disease_predictions(user_id);
+CREATE INDEX idx_disease_predictions_date ON disease_predictions(prediction_date);
+
+-- 健康模拟索引
+CREATE INDEX idx_health_simulations_user_id ON health_simulations(user_id);
+
+-- 聊天历史索引
+CREATE INDEX idx_chat_history_user_id ON chat_history(user_id);
+CREATE INDEX idx_chat_history_created ON chat_history(created_at);
+
+-- ============================================================
+-- 注释说明
+-- ============================================================
+
+COMMENT ON TABLE users IS '用户表 - 存储用户基本信息和认证数据';
+COMMENT ON TABLE health_records IS '健康记录表 - 存储用户日常健康指标';
+COMMENT ON TABLE medical_reports IS '体检报告表 - 存储用户上传的体检报告及OCR解析结果';
+COMMENT ON TABLE symptom_analysis IS '症状分析表 - 存储AI症状分析结果';
+COMMENT ON TABLE disease_predictions IS '疾病风险预测表 - 存储AI疾病风险预测结果';
+COMMENT ON TABLE health_simulations IS '健康干预模拟表 - 存储健康生活方式干预模拟结果';
+COMMENT ON TABLE chat_history IS 'AI聊天历史表 - 存储用户与AI健康助手的对话';

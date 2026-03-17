@@ -1,0 +1,34 @@
+{
+  "name": "medtwin-ai",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "dev:frontend": "pnpm -C apps/frontend dev",
+    "dev:backend": "pnpm -C apps/backend start:dev",
+    "build": "pnpm -r build",
+    "build:frontend": "pnpm -C apps/frontend build",
+    "build:backend": "pnpm -C apps/backend build",
+    "lint": "pnpm -r lint",
+    "lint:frontend": "pnpm -C apps/frontend lint",
+    "lint:backend": "pnpm -C apps/backend lint",
+    "format": "prettier --write .",
+    "typecheck": "pnpm -r typecheck",
+    "typecheck:frontend": "pnpm -C apps/frontend typecheck",
+    "typecheck:backend": "pnpm -C apps/backend typecheck",
+    "clean": "pnpm -r clean"
+  },
+  "devDependencies": {
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "prettier": "^3.8.1",
+    "typescript": "~5.9.3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@nestjs/core",
+      "@swc/core"
+    ]
+  }
+}
