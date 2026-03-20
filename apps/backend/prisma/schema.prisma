@@ -1,0 +1,136 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model chat_history {
+  id         BigInt    @id @default(autoincrement())
+  user_id    BigInt
+  question   String
+  answer     String
+  metadata   Json?
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+  users      users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([created_at], map: "idx_chat_history_created")
+  @@index([user_id], map: "idx_chat_history_user_id")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model disease_predictions {
+  id                 BigInt    @id @default(autoincrement())
+  user_id            BigInt
+  diabetes_risk      Float?
+  heart_disease_risk Float?
+  hypertension_risk  Float?
+  obesity_risk       Float?
+  input_data         Json?
+  prediction_date    DateTime? @db.Date
+  created_at         DateTime? @default(now()) @db.Timestamp(6)
+  users              users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([prediction_date], map: "idx_disease_predictions_date")
+  @@index([user_id], map: "idx_disease_predictions_user_id")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model health_records {
+  id               BigInt    @id @default(autoincrement())
+  user_id          BigInt
+  blood_pressure   String?   @db.VarChar(20)
+  blood_sugar      Float?
+  heart_rate       Int?
+  weight           Float?
+  sleep_hours      Float?
+  exercise_minutes Int?
+  record_date      DateTime  @db.Date
+  created_at       DateTime? @default(now()) @db.Timestamp(6)
+  updated_at       DateTime? @default(now()) @db.Timestamp(6)
+  users            users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([record_date], map: "idx_health_records_date")
+  @@index([user_id, record_date], map: "idx_health_records_user_date")
+  @@index([user_id], map: "idx_health_records_user_id")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model health_simulations {
+  id                BigInt    @id @default(autoincrement())
+  user_id           BigInt
+  simulation_input  Json
+  simulation_result Json?
+  created_at        DateTime? @default(now()) @db.Timestamp(6)
+  users             users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([user_id], map: "idx_health_simulations_user_id")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model medical_reports {
+  id                  BigInt    @id @default(autoincrement())
+  user_id             BigInt
+  report_name         String?   @db.VarChar(255)
+  report_url          String?   @db.VarChar(500)
+  file_type           String?   @db.VarChar(20)
+  parsed_data         Json?
+  health_score        Float?
+  abnormal_indicators String[]
+  risk_warnings       String[]
+  status              String?   @default("pending") @db.VarChar(20)
+  created_at          DateTime? @default(now()) @db.Timestamp(6)
+  updated_at          DateTime? @default(now()) @db.Timestamp(6)
+  users               users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([created_at], map: "idx_medical_reports_created")
+  @@index([status], map: "idx_medical_reports_status")
+  @@index([user_id], map: "idx_medical_reports_user_id")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model symptom_analysis {
+  id           BigInt    @id @default(autoincrement())
+  user_id      BigInt
+  symptom_text String
+  image_url    String?   @db.VarChar(500)
+  duration     String?   @db.VarChar(50)
+  pain_level   Int?
+  ai_result    Json?
+  risk_level   String?   @db.VarChar(20)
+  suggestions  String?
+  created_at   DateTime? @default(now()) @db.Timestamp(6)
+  users        users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([risk_level], map: "idx_symptom_analysis_risk_level")
+  @@index([user_id], map: "idx_symptom_analysis_user_id")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model users {
+  id                  BigInt                @id @default(autoincrement())
+  username            String                @unique @db.VarChar(50)
+  email               String                @unique @db.VarChar(100)
+  password            String                @db.VarChar(255)
+  age                 Int?
+  gender              String?               @db.VarChar(10)
+  height              Float?
+  weight              Float?
+  family_history      String?
+  role                String?               @default("user") @db.VarChar(20)
+  created_at          DateTime?             @default(now()) @db.Timestamp(6)
+  updated_at          DateTime?             @default(now()) @db.Timestamp(6)
+  chat_history        chat_history[]
+  disease_predictions disease_predictions[]
+  health_records      health_records[]
+  health_simulations  health_simulations[]
+  medical_reports     medical_reports[]
+  symptom_analysis    symptom_analysis[]
+
+  @@index([email], map: "idx_users_email")
+  @@index([role], map: "idx_users_role")
+  @@index([username], map: "idx_users_username")
+}
