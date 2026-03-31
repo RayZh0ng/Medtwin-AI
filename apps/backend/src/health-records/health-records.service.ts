@@ -7,23 +7,23 @@ export class HealthRecordsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(userId: number, dto: CreateHealthRecordDto) {
-    return await this.prisma.health_records.create({
+    return this.prisma.health_records.create({
       data: {
-        user_id: userId,
+        user_id: BigInt(userId),
         blood_pressure: dto.blood_pressure,
         blood_sugar: dto.blood_sugar,
         heart_rate: dto.heart_rate,
         weight: dto.weight,
         sleep_hours: dto.sleep_hours,
         exercise_minutes: dto.exercise_minutes,
-        record_date: dto.record_date || new Date(),
+        record_date: dto.record_date ? new Date(dto.record_date) : new Date(),
       },
     });
   }
 
   async findAllByUser(userId: number, limit = 30, offset = 0) {
-    return await this.prisma.health_records.findMany({
-      where: { user_id: userId },
+    return this.prisma.health_records.findMany({
+      where: { user_id: BigInt(userId) },
       orderBy: { record_date: 'desc' },
       take: limit,
       skip: offset,
@@ -32,7 +32,7 @@ export class HealthRecordsService {
 
   async findOne(id: number, userId: number) {
     const record = await this.prisma.health_records.findFirst({
-      where: { id, user_id: userId },
+      where: { id: BigInt(id), user_id: BigInt(userId) },
     });
     if (!record) {
       throw new NotFoundException('健康记录不存在');
@@ -42,8 +42,8 @@ export class HealthRecordsService {
 
   async update(id: number, userId: number, dto: UpdateHealthRecordDto) {
     await this.findOne(id, userId);
-    return await  this.prisma.health_records.update({
-      where: { id },
+    return this.prisma.health_records.update({
+      where: { id: BigInt(id) },
       data: {
         blood_pressure: dto.blood_pressure,
         blood_sugar: dto.blood_sugar,
@@ -58,13 +58,13 @@ export class HealthRecordsService {
 
   async delete(id: number, userId: number) {
     await this.findOne(id, userId);
-    return await this.prisma.health_records.delete({
-      where: { id },
+    return this.prisma.health_records.delete({
+      where: { id: BigInt(id) },
     });
   }
 
   async getStatistics(userId: number, startDate?: Date, endDate?: Date) {
-    const where: any = { user_id: userId };
+    const where: any = { user_id: BigInt(userId) };
     if (startDate || endDate) {
       where.record_date = {};
       if (startDate) where.record_date.gte = startDate;

@@ -3,36 +3,42 @@ import { createFileRoute } from '@tanstack/react-router';
 import { Layout } from '@/components/layout';
 import { Card, CardContent, Button, Textarea, Loading } from '@/components/ui';
 import { MessageCircle, Send, User, Bot, Trash2 } from 'lucide-react';
+import { chatHistoryApi } from '@/lib/api';
 import type { ChatMessage } from '@/types';
 
-const mockMessages: ChatMessage[] = [
-  {
-    id: 1,
-    user_id: 1,
-    question: '如何降低血糖水平？',
-    answer:
-      '降低血糖水平可以从以下几个方面入手：\n\n1. **饮食控制**：减少高糖、高脂肪食物的摄入，增加蔬菜、水果和全谷物的摄入\n\n2. **规律运动**：每周进行至少150分钟的中等强度有氧运动\n\n3. **控制体重**：保持健康的体重指数（BMI）\n\n4. **规律作息**：保证充足的睡眠，减少熬夜\n\n5. **定期监测**：定期检测血糖水平，及时发现问题\n\n如果血糖持续偏高，建议咨询医生进行专业治疗。',
-    created_at: '2024-01-19',
-  },
-  {
-    id: 2,
-    user_id: 1,
-    question: '如何改善睡眠质量？',
-    answer:
-      '改善睡眠质量的方法包括：\n\n1. **规律作息**：每天固定时间睡觉和起床\n\n2. **睡前放松**：避免睡前使用电子设备，可以进行冥想或阅读\n\n3. **环境优化**：保持卧室安静、黑暗、温度适宜\n\n4. **饮食注意**：避免睡前咖啡因和大量进食\n\n5. **适度运动**：白天进行适量运动，但避免睡前剧烈运动\n\n如果长期存在睡眠问题，建议咨询专业医生。',
-    created_at: '2024-01-18',
-  },
-];
+interface ChatMessageUI {
+  id: number;
+  question: string;
+  answer: string;
+  created_at: string;
+}
 
 export const ChatPage = () => {
-  const [messages, setMessages] = React.useState<ChatMessage[]>(mockMessages);
+  const [messages, setMessages] = React.useState<ChatMessageUI[]>([]);
   const [input, setInput] = React.useState('');
   const [sending, setSending] = React.useState(false);
   const messagesEndRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
+    loadHistory();
+  }, []);
+
+  React.useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  const loadHistory = async () => {
+    try {
+      const res = await chatHistoryApi.list({ limit: 20 });
+      const records = (res.data.data ?? []).map((m: any) => ({
+        id: m.id,
+        question: m.question,
+        answer: m.answer,
+        created_at: m.created_at,
+      }));
+      setMessages(records.reverse());
+    } catch { /* ignore */ }
+  };
 
   const handleSend = async () => {
     if (!input.trim() || sending) return;
@@ -40,19 +46,31 @@ export const ChatPage = () => {
     const userQuestion = input;
     setInput('');
 
-    // 模拟AI回复
-    setTimeout(() => {
-      const reply: ChatMessage = {
-        id: messages.length + 2,
-        user_id: 1,
-        question: userQuestion,
-        answer:
-          '感谢您的提问。根据您的问题，我建议您咨询专业医生以获得更准确的建议。同时，保持健康的生活方式和定期体检对预防疾病非常重要。',
-        created_at: new Date().toISOString().split('T')[0],
-      };
-      setMessages([...messages, reply]);
+    try {
+      const res = await chatHistoryApi.send(userQuestion);
+      const reply = res.data;
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: reply.id ?? Date.now(),
+          question: reply.question ?? userQuestion,
+          answer: reply.answer,
+          created_at: reply.created_at ?? new Date().toISOString(),
+        },
+      ]);
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          question: userQuestion,
+          answer: '抱歉，AI助手暂时无法回复，请稍后再试。',
+          created_at: new Date().toISOString(),
+        },
+      ]);
+    } finally {
       setSending(false);
-    }, 1500);
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -62,14 +80,16 @@ export const ChatPage = () => {
     }
   };
 
-  const handleClear = () => {
-    setMessages([]);
+  const handleClear = async () => {
+    try {
+      await chatHistoryApi.deleteAll();
+      setMessages([]);
+    } catch { /* ignore */ }
   };
 
   return (
     <Layout>
       <div className="h-[calc(100vh-8rem)] flex flex-col">
-        {/* 页面标题 */}
         <div className="flex items-center justify-between mb-4">
           <div>
             <h1 className="text-2xl font-bold text-slate-900 dark:text-white">AI健康助手</h1>
@@ -81,7 +101,6 @@ export const ChatPage = () => {
           </Button>
         </div>
 
-        {/* 聊天区域 */}
         <Card className="flex-1 flex flex-col overflow-hidden">
           <CardContent className="flex-1 overflow-y-auto p-4 space-y-4">
             {messages.length === 0 ? (
@@ -99,7 +118,6 @@ export const ChatPage = () => {
             ) : (
               messages.map((msg) => (
                 <div key={msg.id} className="space-y-4">
-                  {/* 用户问题 */}
                   <div className="flex gap-3">
                     <div className="w-8 h-8 bg-slate-200 dark:bg-slate-700 rounded-full flex items-center justify-center flex-shrink-0">
                       <User className="w-4 h-4 text-slate-600 dark:text-slate-300" />
@@ -110,16 +128,13 @@ export const ChatPage = () => {
                       </div>
                     </div>
                   </div>
-                  {/* AI回复 */}
                   <div className="flex gap-3">
                     <div className="w-8 h-8 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-full flex items-center justify-center flex-shrink-0">
                       <Bot className="w-4 h-4 text-white" />
                     </div>
                     <div className="flex-1">
                       <div className="bg-emerald-50 dark:bg-emerald-900/20 rounded-lg p-3">
-                        <p className="text-sm text-slate-900 dark:text-white whitespace-pre-line">
-                          {msg.answer}
-                        </p>
+                        <p className="text-sm text-slate-900 dark:text-white whitespace-pre-line">{msg.answer}</p>
                       </div>
                     </div>
                   </div>
@@ -139,7 +154,6 @@ export const ChatPage = () => {
             <div ref={messagesEndRef} />
           </CardContent>
 
-          {/* 输入区域 */}
           <div className="border-t border-slate-200 dark:border-slate-700 p-4">
             <div className="flex gap-3">
               <Textarea

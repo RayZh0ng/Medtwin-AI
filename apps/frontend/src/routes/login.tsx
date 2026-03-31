@@ -1,25 +1,53 @@
 import * as React from 'react';
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { AuthLayout } from '../components/layout/AuthLayout';
 import { Button, Input, Card } from '../components/ui';
 import { Heart, Lock, User } from 'lucide-react';
+import { authApi } from '../lib/api';
 
 export const LoginPage = () => {
   const [isLogin, setIsLogin] = React.useState(true);
   const [loading, setLoading] = React.useState(false);
+  const [error, setError] = React.useState('');
   const [formData, setFormData] = React.useState({
     username: '',
     password: '',
+    email: '',
     confirmPassword: '',
   });
+  const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
+
+    if (!isLogin && formData.password !== formData.confirmPassword) {
+      setError('两次输入的密码不一致');
+      return;
+    }
+
     setLoading(true);
-    setTimeout(() => {
+    try {
+      if (isLogin) {
+        const res = await authApi.login({ username: formData.username, password: formData.password });
+        localStorage.setItem('medtwin_token', res.data.token);
+        localStorage.setItem('medtwin_user', JSON.stringify(res.data.user));
+        navigate({ to: '/dashboard' });
+      } else {
+        const res = await authApi.register({
+          username: formData.username,
+          email: formData.email,
+          password: formData.password,
+        });
+        localStorage.setItem('medtwin_token', res.data.token);
+        localStorage.setItem('medtwin_user', JSON.stringify(res.data.user));
+        navigate({ to: '/dashboard' });
+      }
+    } catch (err: any) {
+      setError(err.response?.data?.message ?? '请求失败，请稍后重试');
+    } finally {
       setLoading(false);
-      window.location.href = '/dashboard';
-    }, 1000);
+    }
   };
 
   return (
@@ -37,6 +65,12 @@ export const LoginPage = () => {
           </p>
         </div>
 
+        {error && (
+          <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-300 text-sm rounded-lg text-center">
+            {error}
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="relative">
             <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
@@ -49,6 +83,20 @@ export const LoginPage = () => {
               required
             />
           </div>
+
+          {!isLogin && (
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+              <Input
+                type="email"
+                placeholder="邮箱"
+                className="pl-10"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                required
+              />
+            </div>
+          )}
 
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
@@ -97,7 +145,7 @@ export const LoginPage = () => {
             {isLogin ? '还没有账号？' : '已有账号？'}
             <button
               type="button"
-              onClick={() => setIsLogin(!isLogin)}
+              onClick={() => { setIsLogin(!isLogin); setError(''); }}
               className="ml-1 text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 font-medium"
             >
               {isLogin ? '立即注册' : '立即登录'}

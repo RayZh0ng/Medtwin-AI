@@ -1,29 +1,96 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { AIService } from '../ai/ai.service';
+import { AiPromptsService } from '../ai-prompts/ai-prompts.service';
 import { CreateSymptomAnalysisDto, UpdateSymptomAnalysisDto } from './dto/symptom-analysis.dto';
+
+const SYMPTOM_ANALYSIS_SCHEMA = {
+  type: 'object',
+  properties: {
+    possible_conditions: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          name: { type: 'string', description: '可能疾病名称' },
+          probability: { type: 'number', description: '概率 0-1' },
+          description: { type: 'string', description: '疾病描述' },
+        },
+        required: ['name', 'probability'],
+      },
+    },
+    risk_level: {
+      type: 'string',
+      enum: ['low', 'medium', 'high'],
+      description: '风险等级：低/中/高',
+    },
+    suggestions: {
+      type: 'array',
+      items: { type: 'string' },
+      description: '健康建议列表',
+    },
+    recommended_actions: {
+      type: 'array',
+      items: { type: 'string' },
+      description: '推荐行动',
+    },
+  },
+  required: ['possible_conditions', 'risk_level', 'suggestions'],
+};
 
 @Injectable()
 export class SymptomAnalysisService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly aiService: AIService,
+    private readonly prompts: AiPromptsService,
+  ) {}
 
   async create(userId: number, dto: CreateSymptomAnalysisDto) {
+    let aiResult: Record<string, unknown> = {};
+    let riskLevel = dto.risk_level ?? 'low';
+    let suggestions = dto.suggestions ?? '';
+
+    if (dto.symptom_text) {
+      const prompt = this.prompts.buildSymptomPrompt(dto);
+      try {
+        const result = await this.aiService.analyze<{
+          possible_conditions: Array<{ name: string; probability: number; description?: string }>;
+          risk_level: string;
+          suggestions: string[];
+          recommended_actions?: string[];
+        }>({
+          system: this.prompts.symptomAnalysisSystem,
+          prompt,
+          schema: SYMPTOM_ANALYSIS_SCHEMA,
+        });
+        aiResult = result as Record<string, unknown>;
+        riskLevel = (aiResult.risk_level as string) ?? riskLevel;
+        suggestions = Array.isArray(aiResult.suggestions)
+          ? (aiResult.suggestions as string[]).join('\n')
+          : (aiResult.suggestions as string) ?? suggestions;
+      } catch (err) {
+        aiResult = { error: 'AI分析失败', detail: String(err) };
+      }
+    }
+
     return this.prisma.symptom_analysis.create({
       data: {
-        user_id: userId,
+        user_id: BigInt(userId),
         symptom_text: dto.symptom_text,
         image_url: dto.image_url,
         duration: dto.duration,
         pain_level: dto.pain_level,
-        ai_result: dto.ai_result as any,
-        risk_level: dto.risk_level,
-        suggestions: dto.suggestions,
+        ai_result: aiResult as any,
+        risk_level: riskLevel,
+        suggestions,
       },
     });
   }
 
   async findAllByUser(userId: number, limit = 30, offset = 0) {
     return this.prisma.symptom_analysis.findMany({
-      where: { user_id: userId },
+      where: { user_id: BigInt(userId) },
       orderBy: { created_at: 'desc' },
       take: limit,
       skip: offset,
@@ -32,7 +99,7 @@ export class SymptomAnalysisService {
 
   async findOne(id: number, userId: number) {
     const analysis = await this.prisma.symptom_analysis.findFirst({
-      where: { id, user_id: userId },
+      where: { id: BigInt(id), user_id: BigInt(userId) },
     });
     if (!analysis) {
       throw new NotFoundException('症状分析不存在');
@@ -43,7 +110,7 @@ export class SymptomAnalysisService {
   async update(id: number, userId: number, dto: UpdateSymptomAnalysisDto) {
     await this.findOne(id, userId);
     return this.prisma.symptom_analysis.update({
-      where: { id },
+      where: { id: BigInt(id) },
       data: {
         symptom_text: dto.symptom_text,
         image_url: dto.image_url,
@@ -59,13 +126,13 @@ export class SymptomAnalysisService {
   async delete(id: number, userId: number) {
     await this.findOne(id, userId);
     return this.prisma.symptom_analysis.delete({
-      where: { id },
+      where: { id: BigInt(id) },
     });
   }
 
   async findByRiskLevel(userId: number, riskLevel: string) {
     return this.prisma.symptom_analysis.findMany({
-      where: { user_id: userId, risk_level: riskLevel },
+      where: { user_id: BigInt(userId), risk_level: riskLevel },
       orderBy: { created_at: 'desc' },
     });
   }
