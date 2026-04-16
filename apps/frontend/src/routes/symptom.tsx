@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 import { Layout } from '@/components/layout';
-import { Card, CardHeader, CardContent, CardTitle, Button, Textarea, Badge, Loading } from '@/components/ui';
+import { Card, CardHeader, CardContent, CardTitle, Button, Input, Textarea, Badge, Loading } from '@/components/ui';
 import { Stethoscope, Upload, Image, Lightbulb, X, FileText } from 'lucide-react';
 import { symptomAnalysisApi, uploadApi } from '@/lib/api';
 import type { SymptomAnalysis } from '@/types';

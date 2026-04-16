@@ -20,13 +20,13 @@ Predictive Analytics（疾病风险预测）
 
 系统采用 前后端分离 + AI服务独立部署 的架构。
 
-前端 (Next.js + React)
+前端 (React)
 │
 API Gateway
 │
-后端服务 (Spring Boot)
+后端服务 (nestjs)
 │
-AI服务 (第三方大模型接入)
+AI服务 (第三方大模型接入 Vercel AI SDK)
 │
 数据库 (PostgreSQL + Redis) 3. 技术栈
 前端
@@ -55,7 +55,7 @@ Redis
 
 JWT认证
 
-第三方AI服务
+第三方AI服务 : Vercel AI SDK
 
 1. 用户角色
 

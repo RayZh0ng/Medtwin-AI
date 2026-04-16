@@ -7,6 +7,10 @@
 "eslint": "^9.39.1" https://eslint.org/docs/latest/use/getting-started
 后端
 "nestjs" https://docs.nestjs.com/
+对象存储
+"SeaweedFS" : https://github.com/seaweedfs/seaweedfs
+AI SDK
+Vercel AI: https://ai-sdk.dev/docs/introduction
 
 ## 项目结构规则
 

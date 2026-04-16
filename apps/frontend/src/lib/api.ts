@@ -1,6 +1,6 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3010';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -35,10 +35,17 @@ apiClient.interceptors.response.use(
 
 // --- Auth ---
 export const authApi = {
-  register: (data: { username: string; email: string; password: string; age?: number; gender?: string; height?: number; weight?: number; family_history?: string }) =>
-    apiClient.post('/auth/register', data),
-  login: (data: { username: string; password: string }) =>
-    apiClient.post('/auth/login', data),
+  register: (data: {
+    username: string;
+    email: string;
+    password: string;
+    age?: number;
+    gender?: string;
+    height?: number;
+    weight?: number;
+    family_history?: string;
+  }) => apiClient.post('/auth/register', data),
+  login: (data: { username: string; password: string }) => apiClient.post('/auth/login', data),
   getProfile: () => apiClient.get('/auth/profile'),
   updateProfile: (data: any) => apiClient.put('/auth/profile', data),
   changePassword: (data: { currentPassword: string; newPassword: string }) =>
@@ -76,8 +83,12 @@ export const medicalReportsApi = {
 
 // --- Symptom Analysis ---
 export const symptomAnalysisApi = {
-  create: (data: { symptom_text?: string; image_url?: string; duration?: string; pain_level?: number }) =>
-    apiClient.post('/symptom-analysis', data),
+  create: (data: {
+    symptom_text?: string;
+    image_url?: string;
+    duration?: string;
+    pain_level?: number;
+  }) => apiClient.post('/symptom-analysis', data),
   list: (params?: { limit?: number; offset?: number }) =>
     apiClient.get('/symptom-analysis', { params }),
   getByRisk: (level: string) => apiClient.get(`/symptom-analysis/risk/${level}`),
@@ -99,8 +110,14 @@ export const diseasePredictionsApi = {
 
 // --- Health Simulations ---
 export const healthSimulationsApi = {
-  create: (data: { input: { daily_exercise_minutes: number; sleep_hours: number; sugar_intake: number; daily_calories: number } }) =>
-    apiClient.post('/health-simulations', data),
+  create: (data: {
+    input: {
+      daily_exercise_minutes: number;
+      sleep_hours: number;
+      sugar_intake: number;
+      daily_calories: number;
+    };
+  }) => apiClient.post('/health-simulations', data),
   list: (params?: { limit?: number; offset?: number }) =>
     apiClient.get('/health-simulations', { params }),
   get: (id: number) => apiClient.get(`/health-simulations/${id}`),

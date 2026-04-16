@@ -20,6 +20,26 @@ async function bootstrap() {
   const documentFactory = () => SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, documentFactory);
 
+  // 启用 CORS
+  app.enableCors();
+
+  // 全局 BigInt 序列化：将 bigint 转为 number
+  const originalJson = JSON.stringify;
+  JSON.stringify = function (value, replacer, space) {
+    return originalJson.call(
+      this,
+      value,
+      (k, v) => {
+        if (typeof v === 'bigint') return Number(v);
+        if (typeof replacer === 'function') {
+          return (replacer as (k: string, v: unknown) => unknown)(k, v);
+        }
+        return v;
+      },
+      space
+    );
+  };
+
   await app.listen(3010);
 }
 bootstrap();

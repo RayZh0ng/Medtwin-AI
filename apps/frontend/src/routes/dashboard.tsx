@@ -3,10 +3,10 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { Layout } from '@/components/layout';
 import { Card, CardHeader, CardContent, CardTitle, Badge, Button } from '@/components/ui';
 import { cn } from '@/lib/utils';
-import { Activity, Heart, Droplets, Flame, Moon, TrendingUp, TrendingDown, ArrowRight, Brain, FlaskConical, Stethoscope } from 'lucide-react';
+import { Activity, Heart, Droplets, Flame, Moon, TrendingUp, TrendingDown, ArrowRight, Brain, FlaskConical, Stethoscope, AlertTriangle, Stethoscope as StethoscopeIcon } from 'lucide-react';
 import { Line, Pie } from '@antv/g2plot';
-import { healthRecordsApi, healthTrendsApi, diseasePredictionsApi } from '@/lib/api';
-import type { HealthRecord, HealthStatistics, DiseasePrediction } from '@/types';
+import { healthRecordsApi, healthTrendsApi, diseasePredictionsApi, symptomAnalysisApi, medicalReportsApi } from '@/lib/api';
+import type { HealthRecord, HealthStatistics, DiseasePrediction, SymptomAnalysis, HealthTrendResponse } from '@/types';
 
 const quickActions = [
   { label: '症状分析', icon: Stethoscope, path: '/symptom', color: 'bg-blue-500' },
@@ -18,6 +18,9 @@ export const DashboardPage = () => {
   const [records, setRecords] = React.useState<HealthRecord[]>([]);
   const [stats, setStats] = React.useState<HealthStatistics | null>(null);
   const [prediction, setPrediction] = React.useState<DiseasePrediction | null>(null);
+  const [symptoms, setSymptoms] = React.useState<SymptomAnalysis[]>([]);
+  const [latestWarning, setLatestWarning] = React.useState<{ warning_message: string; report_name: string } | null>(null);
+  const [trendData, setTrendData] = React.useState<HealthTrendResponse | null>(null);
   const [lineChartRef, setLineChartRef] = React.useState<HTMLDivElement | null>(null);
   const [pieChartRef, setPieChartRef] = React.useState<HTMLDivElement | null>(null);
   const navigate = useNavigate();
@@ -25,14 +28,20 @@ export const DashboardPage = () => {
   React.useEffect(() => {
     const loadData = async () => {
       try {
-        const [recordsRes, statsRes, predRes] = await Promise.all([
+        const [recordsRes, statsRes, predRes, symptomRes, warningRes, trendRes] = await Promise.all([
           healthRecordsApi.list({ limit: 30 }),
           healthRecordsApi.statistics(),
           diseasePredictionsApi.latest().catch(() => null),
+          symptomAnalysisApi.list({ limit: 3 }).catch(() => null),
+          medicalReportsApi.latestWarning().catch(() => null),
+          healthTrendsApi.getTrend({ predictDays: 30 }).catch(() => null),
         ]);
         setRecords(recordsRes.data ?? []);
         setStats(statsRes.data);
         if (predRes) setPrediction(predRes.data);
+        if (symptomRes) setSymptoms(symptomRes.data?.data ?? symptomRes.data ?? []);
+        if (warningRes) setLatestWarning(warningRes.data);
+        if (trendRes) setTrendData(trendRes.data);
       } catch { /* ignore */ }
     };
     loadData();
@@ -40,24 +49,38 @@ export const DashboardPage = () => {
 
   React.useEffect(() => {
     if (lineChartRef) {
+      const historyData = records.slice().reverse().map((r, i) => ({
+        date: typeof r.record_date === 'string' ? r.record_date.split('T')[0] : String(r.record_date),
+        value: r.blood_sugar ?? 5.5,
+        type: '历史' as const,
+      }));
+
+      const predictionData = (trendData?.predictions ?? []).map((p) => ({
+        date: p.date,
+        value: p.predicted_blood_sugar ?? 5.5,
+        type: '预测' as const,
+      }));
+
+      const chartData = [...historyData, ...predictionData];
+
       const line = new Line(lineChartRef, {
-        data: records.slice().reverse().map((r, i) => ({
-          month: String(i + 1) + '月',
-          value: r.blood_sugar ?? 5.5,
-        })),
-        xField: 'month',
+        data: chartData,
+        xField: 'date',
         yField: 'value',
         smooth: true,
-        color: '#10b981',
+        seriesField: 'type',
+        color: (type: string) => (type === '预测' ? '#f59e0b' : '#10b981'),
         point: { size: 4, shape: 'circle' },
+        lineStyle: (type: string) => ({ lineDash: type === '预测' ? [4, 4] : [0, 0] }),
         area: { style: { fill: 'l(270) 0:#ffffff 1:#10b98120' } },
         xAxis: { line: null, tickLine: null },
         yAxis: { grid: true, gridLineDash: [4, 4] },
+        legend: false,
       });
       line.render();
       return () => line.destroy();
     }
-  }, [lineChartRef, records]);
+  }, [lineChartRef, records, trendData]);
 
   React.useEffect(() => {
     if (pieChartRef && stats) {
@@ -123,6 +146,19 @@ export const DashboardPage = () => {
             </div>
           </div>
         </div>
+
+        {latestWarning && (
+          <div className="flex items-start gap-3 p-4 border border-amber-200 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-800 rounded-lg">
+            <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <h3 className="font-medium text-amber-800 dark:text-amber-200">{latestWarning.report_name} - 风险提示</h3>
+              <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">{latestWarning.warning_message}</p>
+            </div>
+            <Button variant="ghost" size="sm" className="text-amber-600 dark:text-amber-400 flex-shrink-0" onClick={() => navigate({ to: '/report' })}>
+              查看报告 <ArrowRight className="w-4 h-4 ml-1" />
+            </Button>
+          </div>
+        )}
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
           {healthMetrics.map((metric) => {
@@ -219,6 +255,51 @@ export const DashboardPage = () => {
             </div>
           </CardContent>
         </Card>
+        {symptoms.length > 0 && (
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="flex items-center gap-2">
+                <StethoscopeIcon className="w-5 h-5 text-blue-500" />
+                症状分析
+              </CardTitle>
+              <Button variant="ghost" size="sm" className="text-emerald-500" onClick={() => navigate({ to: '/symptom' })}>
+                查看全部 <ArrowRight className="w-4 h-4 ml-1" />
+              </Button>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {symptoms.map((item) => {
+                  const riskBadge = (level?: string) => {
+                    switch (level) {
+                      case 'high': return <Badge variant="danger">高风险</Badge>;
+                      case 'medium': return <Badge variant="warning">中等风险</Badge>;
+                      default: return <Badge variant="success">低风险</Badge>;
+                    }
+                  };
+                  const aiResult = item.ai_result as any;
+                  const possibleConditions = aiResult?.possible_conditions ?? aiResult?.possible_diseases ?? [];
+                  return (
+                    <div key={item.id} className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-lg cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800"
+                      onClick={() => navigate({ to: '/symptom' })}>
+                      <div className="flex items-start justify-between mb-2">
+                        <p className="text-sm text-slate-900 dark:text-white line-clamp-2 flex-1">{item.symptom_text}</p>
+                        {riskBadge(item.risk_level)}
+                      </div>
+                      {Array.isArray(possibleConditions) && possibleConditions.length > 0 && (
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                          可能: {possibleConditions.slice(0, 2).map((c: any) => c.name ?? c).join('、')}
+                        </p>
+                      )}
+                      <p className="text-xs text-slate-400 dark:text-slate-500 mt-2">
+                        {String(item.created_at).split('T')[0]}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </Layout>
   );

@@ -10,8 +10,8 @@ export const LoginPage = () => {
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState('');
   const [formData, setFormData] = React.useState({
-    username: '',
-    password: '',
+    username: 'zhangsan',
+    password: 'SecurePass123',
     email: '',
     confirmPassword: '',
   });
@@ -29,7 +29,10 @@ export const LoginPage = () => {
     setLoading(true);
     try {
       if (isLogin) {
-        const res = await authApi.login({ username: formData.username, password: formData.password });
+        const res = await authApi.login({
+          username: formData.username,
+          password: formData.password,
+        });
         localStorage.setItem('medtwin_token', res.data.token);
         localStorage.setItem('medtwin_user', JSON.stringify(res.data.user));
         navigate({ to: '/dashboard' });
@@ -145,7 +148,10 @@ export const LoginPage = () => {
             {isLogin ? '还没有账号？' : '已有账号？'}
             <button
               type="button"
-              onClick={() => { setIsLogin(!isLogin); setError(''); }}
+              onClick={() => {
+                setIsLogin(!isLogin);
+                setError('');
+              }}
               className="ml-1 text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 font-medium"
             >
               {isLogin ? '立即注册' : '立即登录'}

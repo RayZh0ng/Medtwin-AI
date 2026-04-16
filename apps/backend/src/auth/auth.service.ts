@@ -39,7 +39,7 @@ export class AuthService {
       },
     });
 
-    const token = this.generateToken(user.id, user.username, user.role);
+    const token = this.generateToken(Number(user.id), user.username, user.role);
     return {
       user: this.sanitizeUser(user),
       token,
@@ -62,7 +62,7 @@ export class AuthService {
       throw new UnauthorizedException('用户名或密码错误');
     }
 
-    const token = this.generateToken(user.id, user.username, user.role);
+    const token = this.generateToken(Number(user.id), user.username, user.role);
     return {
       user: this.sanitizeUser(user),
       token,
@@ -70,7 +70,7 @@ export class AuthService {
   }
 
   async getProfile(userId: number) {
-    const user = await this.prisma.users.findUnique({ where: { id: userId } });
+    const user = await this.prisma.users.findUnique({ where: { id: BigInt(userId) } });
     if (!user) {
       throw new NotFoundException('用户不存在');
     }
@@ -79,7 +79,7 @@ export class AuthService {
 
   async updateProfile(userId: number, dto: UpdateProfileDto) {
     const user = await this.prisma.users.update({
-      where: { id: userId },
+      where: { id: BigInt(userId) },
       data: {
         username: dto.username,
         age: dto.age,
@@ -93,7 +93,7 @@ export class AuthService {
   }
 
   async changePassword(userId: number, dto: ChangePasswordDto) {
-    const user = await this.prisma.users.findUnique({ where: { id: userId } });
+    const user = await this.prisma.users.findUnique({ where: { id: BigInt(userId) } });
     if (!user) {
       throw new NotFoundException('用户不存在');
     }
@@ -105,15 +105,15 @@ export class AuthService {
 
     const hashed = await bcrypt.hash(dto.newPassword, 10);
     await this.prisma.users.update({
-      where: { id: userId },
+      where: { id: BigInt(userId) },
       data: { password: hashed },
     });
 
     return { message: '密码修改成功' };
   }
 
-  private generateToken(userId: number, username: string, role?: string) {
-    const payload = { sub: userId, username, role: role ?? 'user' };
+  private generateToken(userId: bigint, username: string, role?: string) {
+    const payload = { sub: Number(userId), username, role: role ?? 'user' };
     return this.jwtService.sign(payload);
   }
 

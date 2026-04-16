@@ -17,7 +17,7 @@
     "@medtwin/utils": "workspace:*",
     "@tanstack/react-router": "^1.166.7",
     "@tanstack/react-router-devtools": "^1.166.7",
-    "axios": "^1.7.0",
+    "axios": "^1.15.0",
     "clsx": "^2.1.1",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.7",
