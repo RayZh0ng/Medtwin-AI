@@ -1,11 +1,31 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { AIService } from '../ai/ai.service';
 import { AiPromptsService } from '../ai-prompts/ai-prompts.service';
+import { SeaweedfsService } from '../upload/seaweedfs.service';
 import { CreateMedicalReportDto, UpdateMedicalReportDto } from './dto/medical-report.dto';
+import {
+  extractTextFromPdfBuffer,
+  loadReportPdfBuffer,
+  truncateForPrompt,
+} from './report-pdf.helpers';
+
+/** 单类检验指标：网关要求 object 须 additionalProperties:false，且 required 覆盖全部 properties */
+const REPORT_METRIC_CATEGORY_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  properties: {
+    content: {
+      type: 'string',
+      description: '该类指标的结构化摘要或键值说明（简体中文；无则填「未见异常」或「未提供」）',
+    },
+  },
+  required: ['content'],
+} as const;
 
 const REPORT_PARSING_SCHEMA = {
   type: 'object',
+  additionalProperties: false,
   properties: {
     health_score: {
       type: 'number',
@@ -13,16 +33,26 @@ const REPORT_PARSING_SCHEMA = {
     },
     parsed_data: {
       type: 'object',
+      additionalProperties: false,
       description: '从报告中提取的指标数据',
       properties: {
-        blood_glucose: { type: 'object', description: '血糖指标' },
-        cholesterol: { type: 'object', description: '胆固醇指标' },
-        uric_acid: { type: 'object', description: '尿酸指标' },
-        liver_function: { type: 'object', description: '肝功能指标' },
-        blood_routine: { type: 'object', description: '血常规指标' },
-        urine_routine: { type: 'object', description: '尿常规指标' },
-        other: { type: 'object', description: '其他指标' },
+        blood_glucose: REPORT_METRIC_CATEGORY_SCHEMA,
+        cholesterol: REPORT_METRIC_CATEGORY_SCHEMA,
+        uric_acid: REPORT_METRIC_CATEGORY_SCHEMA,
+        liver_function: REPORT_METRIC_CATEGORY_SCHEMA,
+        blood_routine: REPORT_METRIC_CATEGORY_SCHEMA,
+        urine_routine: REPORT_METRIC_CATEGORY_SCHEMA,
+        other: REPORT_METRIC_CATEGORY_SCHEMA,
       },
+      required: [
+        'blood_glucose',
+        'cholesterol',
+        'uric_acid',
+        'liver_function',
+        'blood_routine',
+        'urine_routine',
+        'other',
+      ],
     },
     abnormal_indicators: {
       type: 'array',
@@ -36,15 +66,18 @@ const REPORT_PARSING_SCHEMA = {
     },
     summary: { type: 'string', description: '报告总体解读' },
   },
-  required: ['health_score', 'parsed_data', 'abnormal_indicators', 'risk_warnings'],
+  required: ['health_score', 'parsed_data', 'abnormal_indicators', 'risk_warnings', 'summary'],
 };
 
 @Injectable()
 export class MedicalReportsService {
+  private readonly logger = new Logger(MedicalReportsService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly aiService: AIService,
     private readonly prompts: AiPromptsService,
+    private readonly seaweedfs: SeaweedfsService
   ) {}
 
   async create(userId: number, dto: CreateMedicalReportDto) {
@@ -56,6 +89,28 @@ export class MedicalReportsService {
 
     if (dto.report_url && dto.file_type) {
       try {
+        let extractedText: string | undefined;
+        const fileTypeLower = dto.file_type.toLowerCase();
+        const isPdf = fileTypeLower === 'pdf' || fileTypeLower.includes('pdf');
+        if (isPdf) {
+          const buffer = await loadReportPdfBuffer(dto.report_url, (key) =>
+            this.seaweedfs.getFile(key)
+          );
+          if (buffer) {
+            try {
+              const raw = await extractTextFromPdfBuffer(buffer);
+              extractedText = truncateForPrompt(raw);
+              if (!extractedText) {
+                this.logger.warn(`PDF 无文本层（可能为扫描件）: ${dto.report_url}`);
+              }
+            } catch (e) {
+              this.logger.warn(`PDF 文本提取失败: ${dto.report_url} ${e}`);
+            }
+          } else {
+            this.logger.warn(`未能下载报告 PDF: ${dto.report_url}`);
+          }
+        }
+
         const result = await this.aiService.analyze<{
           health_score: number;
           parsed_data: Record<string, unknown>;
@@ -68,6 +123,7 @@ export class MedicalReportsService {
             file_type: dto.file_type,
             report_name: dto.report_name,
             report_url: dto.report_url,
+            extracted_text: extractedText,
           }),
           schema: REPORT_PARSING_SCHEMA,
         });

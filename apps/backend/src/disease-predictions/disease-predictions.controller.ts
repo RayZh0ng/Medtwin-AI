@@ -1,20 +1,20 @@
 import {
+  Body,
   Controller,
+  Delete,
   Get,
+  Param,
+  ParseIntPipe,
   Post,
   Put,
-  Delete,
-  Body,
-  Param,
   Query,
   UseGuards,
-  ParseIntPipe,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiBearerAuth } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { CurrentUser, CurrentUserPayload } from '../auth/decorators/current-user.decorator';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { DiseasePredictionsService } from './disease-predictions.service';
 import { CreatePredictionDto, UpdatePredictionDto } from './dto/disease-prediction.dto';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { CurrentUser, CurrentUserPayload } from '../auth/decorators/current-user.decorator';
 
 @ApiTags('疾病风险预测')
 @Controller('disease-predictions')
@@ -26,10 +26,7 @@ export class DiseasePredictionsController {
   @Post()
   @ApiOperation({ summary: '创建疾病风险预测（AI自动预测）' })
   @ApiResponse({ status: 201, description: '预测创建成功，AI将自动分析风险' })
-  async create(
-    @CurrentUser() user: CurrentUserPayload,
-    @Body() dto: CreatePredictionDto,
-  ) {
+  async create(@CurrentUser() user: CurrentUserPayload, @Body() dto: CreatePredictionDto) {
     return this.predictionsService.create(user.userId, dto);
   }
 
@@ -41,7 +38,7 @@ export class DiseasePredictionsController {
   async findAll(
     @CurrentUser() user: CurrentUserPayload,
     @Query('limit') limit?: number,
-    @Query('offset') offset?: number,
+    @Query('offset') offset?: number
   ) {
     return this.predictionsService.findAllByUser(user.userId, limit || 30, offset || 0);
   }
@@ -58,10 +55,7 @@ export class DiseasePredictionsController {
   @ApiOperation({ summary: '获取单条疾病预测' })
   @ApiResponse({ status: 200, description: '返回预测详情' })
   @ApiResponse({ status: 404, description: '预测不存在' })
-  async findOne(
-    @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
-  ) {
+  async findOne(@CurrentUser() user: CurrentUserPayload, @Param('id', ParseIntPipe) id: number) {
     return this.predictionsService.findOne(id, user.userId);
   }
 
@@ -72,7 +66,7 @@ export class DiseasePredictionsController {
   async update(
     @CurrentUser() user: CurrentUserPayload,
     @Param('id', ParseIntPipe) id: number,
-    @Body() dto: UpdatePredictionDto,
+    @Body() dto: UpdatePredictionDto
   ) {
     return this.predictionsService.update(id, user.userId, dto);
   }
@@ -81,10 +75,7 @@ export class DiseasePredictionsController {
   @ApiOperation({ summary: '删除疾病预测' })
   @ApiResponse({ status: 200, description: '预测删除成功' })
   @ApiResponse({ status: 404, description: '预测不存在' })
-  async delete(
-    @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
-  ) {
+  async delete(@CurrentUser() user: CurrentUserPayload, @Param('id', ParseIntPipe) id: number) {
     return this.predictionsService.delete(id, user.userId);
   }
 }

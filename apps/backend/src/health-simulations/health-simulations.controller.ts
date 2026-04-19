@@ -1,19 +1,19 @@
 import {
-  Controller,
-  Get,
-  Post,
-  Delete,
   Body,
+  Controller,
+  Delete,
+  Get,
   Param,
+  ParseIntPipe,
+  Post,
   Query,
   UseGuards,
-  ParseIntPipe,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiBearerAuth } from '@nestjs/swagger';
-import { HealthSimulationsService } from './health-simulations.service';
-import { CreateSimulationDto } from './dto/health-simulation.dto';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { ApiBearerAuth, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { CurrentUser, CurrentUserPayload } from '../auth/decorators/current-user.decorator';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { CreateSimulationDto } from './dto/health-simulation.dto';
+import { HealthSimulationsService } from './health-simulations.service';
 
 @ApiTags('健康干预模拟')
 @Controller('health-simulations')
@@ -25,10 +25,7 @@ export class HealthSimulationsController {
   @Post()
   @ApiOperation({ summary: '创建健康干预模拟（AI智能预测）' })
   @ApiResponse({ status: 201, description: '模拟创建成功，AI将预测干预效果' })
-  async create(
-    @CurrentUser() user: CurrentUserPayload,
-    @Body() dto: CreateSimulationDto,
-  ) {
+  async create(@CurrentUser() user: CurrentUserPayload, @Body() dto: CreateSimulationDto) {
     return this.simulationsService.create(user.userId, dto);
   }
 
@@ -40,7 +37,7 @@ export class HealthSimulationsController {
   async findAll(
     @CurrentUser() user: CurrentUserPayload,
     @Query('limit') limit?: number,
-    @Query('offset') offset?: number,
+    @Query('offset') offset?: number
   ) {
     return this.simulationsService.findAllByUser(user.userId, limit || 30, offset || 0);
   }
@@ -49,10 +46,7 @@ export class HealthSimulationsController {
   @ApiOperation({ summary: '获取单条模拟记录' })
   @ApiResponse({ status: 200, description: '返回记录详情' })
   @ApiResponse({ status: 404, description: '记录不存在' })
-  async findOne(
-    @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
-  ) {
+  async findOne(@CurrentUser() user: CurrentUserPayload, @Param('id', ParseIntPipe) id: number) {
     return this.simulationsService.findOne(id, user.userId);
   }
 
@@ -60,10 +54,7 @@ export class HealthSimulationsController {
   @ApiOperation({ summary: '删除模拟记录' })
   @ApiResponse({ status: 200, description: '记录删除成功' })
   @ApiResponse({ status: 404, description: '记录不存在' })
-  async delete(
-    @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
-  ) {
+  async delete(@CurrentUser() user: CurrentUserPayload, @Param('id', ParseIntPipe) id: number) {
     return this.simulationsService.delete(id, user.userId);
   }
 }

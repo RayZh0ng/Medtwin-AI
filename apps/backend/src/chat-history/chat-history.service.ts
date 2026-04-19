@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
-import { AIService } from '../ai/ai.service';
 import { AiPromptsService } from '../ai-prompts/ai-prompts.service';
+import { AIService } from '../ai/ai.service';
+import { PrismaService } from '../prisma/prisma.service';
 import { CreateChatHistoryDto, QueryChatHistoryDto } from './dto/chat-history.dto';
 
 @Injectable()
@@ -9,7 +9,7 @@ export class ChatHistoryService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly aiService: AIService,
-    private readonly prompts: AiPromptsService,
+    private readonly prompts: AiPromptsService
   ) {}
 
   async sendMessage(userId: number, message: string) {
@@ -23,9 +23,7 @@ export class ChatHistoryService {
         user_id: BigInt(userId),
         question: message,
         answer: result.text,
-        metadata: result.usage
-          ? { tokens: result.usage }
-          : undefined,
+        metadata: result.usage ? { tokens: result.usage } : undefined,
       },
     });
 
@@ -39,8 +37,11 @@ export class ChatHistoryService {
   }
 
   async findAll(userId: number, query: QueryChatHistoryDto) {
-    const limit = query.limit ?? 20;
-    const offset = query.offset ?? 0;
+    let limit = Number(query.limit ?? 20);
+    let offset = Number(query.offset ?? 0);
+    if (!Number.isFinite(limit) || limit < 1) limit = 20;
+    if (limit > 100) limit = 100;
+    if (!Number.isFinite(offset) || offset < 0) offset = 0;
 
     const [records, total] = await Promise.all([
       this.prisma.chat_history.findMany({

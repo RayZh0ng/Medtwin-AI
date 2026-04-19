@@ -1,7 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
-import { AIService } from '../ai/ai.service';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { AiPromptsService } from '../ai-prompts/ai-prompts.service';
+import { AIService } from '../ai/ai.service';
+import { loadFileBuffer, mediaTypeForUploadedFileUrl } from '../common/storage-file.helpers';
+import { PrismaService } from '../prisma/prisma.service';
+import { SeaweedfsService } from '../upload/seaweedfs.service';
 import { CreateSymptomAnalysisDto, UpdateSymptomAnalysisDto } from './dto/symptom-analysis.dto';
 
 const SYMPTOM_ANALYSIS_SCHEMA = {
@@ -11,12 +13,13 @@ const SYMPTOM_ANALYSIS_SCHEMA = {
       type: 'array',
       items: {
         type: 'object',
+        additionalProperties: false,
         properties: {
           name: { type: 'string', description: '可能疾病名称' },
           probability: { type: 'number', description: '概率 0-1' },
           description: { type: 'string', description: '疾病描述' },
         },
-        required: ['name', 'probability'],
+        required: ['name', 'probability', 'description'],
       },
     },
     risk_level: {
@@ -35,15 +38,19 @@ const SYMPTOM_ANALYSIS_SCHEMA = {
       description: '推荐行动',
     },
   },
-  required: ['possible_conditions', 'risk_level', 'suggestions'],
+  required: ['possible_conditions', 'risk_level', 'suggestions', 'recommended_actions'],
+  additionalProperties: false,
 };
 
 @Injectable()
 export class SymptomAnalysisService {
+  private readonly logger = new Logger(SymptomAnalysisService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly aiService: AIService,
     private readonly prompts: AiPromptsService,
+    private readonly seaweedfs: SeaweedfsService
   ) {}
 
   async create(userId: number, dto: CreateSymptomAnalysisDto) {
@@ -51,8 +58,25 @@ export class SymptomAnalysisService {
     let riskLevel = dto.risk_level ?? 'low';
     let suggestions = dto.suggestions ?? '';
 
-    if (dto.symptom_text) {
-      const prompt = this.prompts.buildSymptomPrompt(dto);
+    if (dto.symptom_text || dto.image_url) {
+      let imageBuffer: Buffer | null = null;
+      let photoBinaryAttached = false;
+      let photoLoadFailed = false;
+      if (dto.image_url) {
+        imageBuffer = await loadFileBuffer(dto.image_url, (key) => this.seaweedfs.getFile(key));
+        if (imageBuffer?.length) {
+          photoBinaryAttached = true;
+        } else {
+          photoLoadFailed = true;
+          this.logger.warn(`症状分析图片读取失败: ${dto.image_url}`);
+        }
+      }
+
+      const prompt = this.prompts.buildSymptomPrompt(dto, {
+        photoBinaryAttached,
+        photoLoadFailed,
+      });
+
       try {
         const result = await this.aiService.analyze<{
           possible_conditions: Array<{ name: string; probability: number; description?: string }>;
@@ -63,12 +87,23 @@ export class SymptomAnalysisService {
           system: this.prompts.symptomAnalysisSystem,
           prompt,
           schema: SYMPTOM_ANALYSIS_SCHEMA,
+          vision:
+            photoBinaryAttached && imageBuffer && dto.image_url
+              ? {
+                  images: [
+                    {
+                      data: imageBuffer,
+                      mediaType: mediaTypeForUploadedFileUrl(dto.image_url),
+                    },
+                  ],
+                }
+              : undefined,
         });
         aiResult = result as Record<string, unknown>;
         riskLevel = (aiResult.risk_level as string) ?? riskLevel;
         suggestions = Array.isArray(aiResult.suggestions)
           ? (aiResult.suggestions as string[]).join('\n')
-          : (aiResult.suggestions as string) ?? suggestions;
+          : ((aiResult.suggestions as string) ?? suggestions);
       } catch (err) {
         aiResult = { error: 'AI分析失败', detail: String(err) };
       }

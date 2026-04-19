@@ -1,20 +1,21 @@
 import {
+  Body,
   Controller,
+  DefaultValuePipe,
+  Delete,
   Get,
+  Param,
+  ParseIntPipe,
   Post,
   Put,
-  Delete,
-  Body,
-  Param,
   Query,
   UseGuards,
-  ParseIntPipe,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiBearerAuth } from '@nestjs/swagger';
-import { SymptomAnalysisService } from './symptom-analysis.service';
-import { CreateSymptomAnalysisDto, UpdateSymptomAnalysisDto } from './dto/symptom-analysis.dto';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { ApiBearerAuth, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { CurrentUser, CurrentUserPayload } from '../auth/decorators/current-user.decorator';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { CreateSymptomAnalysisDto, UpdateSymptomAnalysisDto } from './dto/symptom-analysis.dto';
+import { SymptomAnalysisService } from './symptom-analysis.service';
 
 @ApiTags('AI症状分析')
 @Controller('symptom-analysis')
@@ -26,10 +27,7 @@ export class SymptomAnalysisController {
   @Post()
   @ApiOperation({ summary: '提交症状分析（AI自动分析）' })
   @ApiResponse({ status: 201, description: '分析创建成功，AI将自动分析症状' })
-  async create(
-    @CurrentUser() user: CurrentUserPayload,
-    @Body() dto: CreateSymptomAnalysisDto,
-  ) {
+  async create(@CurrentUser() user: CurrentUserPayload, @Body() dto: CreateSymptomAnalysisDto) {
     return this.symptomAnalysisService.create(user.userId, dto);
   }
 
@@ -40,19 +38,16 @@ export class SymptomAnalysisController {
   @ApiResponse({ status: 200, description: '返回分析列表' })
   async findAll(
     @CurrentUser() user: CurrentUserPayload,
-    @Query('limit') limit?: number,
-    @Query('offset') offset?: number,
+    @Query('limit', new DefaultValuePipe(30), ParseIntPipe) limit: number,
+    @Query('offset', new DefaultValuePipe(0), ParseIntPipe) offset: number
   ) {
-    return this.symptomAnalysisService.findAllByUser(user.userId, limit || 30, offset || 0);
+    return this.symptomAnalysisService.findAllByUser(user.userId, limit, offset);
   }
 
   @Get('risk/:level')
   @ApiOperation({ summary: '按风险等级筛选症状分析' })
   @ApiResponse({ status: 200, description: '返回指定风险等级的分析' })
-  async findByRiskLevel(
-    @CurrentUser() user: CurrentUserPayload,
-    @Param('level') level: string,
-  ) {
+  async findByRiskLevel(@CurrentUser() user: CurrentUserPayload, @Param('level') level: string) {
     return this.symptomAnalysisService.findByRiskLevel(user.userId, level);
   }
 
@@ -60,10 +55,7 @@ export class SymptomAnalysisController {
   @ApiOperation({ summary: '获取单条症状分析' })
   @ApiResponse({ status: 200, description: '返回分析详情' })
   @ApiResponse({ status: 404, description: '分析不存在' })
-  async findOne(
-    @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
-  ) {
+  async findOne(@CurrentUser() user: CurrentUserPayload, @Param('id', ParseIntPipe) id: number) {
     return this.symptomAnalysisService.findOne(id, user.userId);
   }
 
@@ -74,7 +66,7 @@ export class SymptomAnalysisController {
   async update(
     @CurrentUser() user: CurrentUserPayload,
     @Param('id', ParseIntPipe) id: number,
-    @Body() dto: UpdateSymptomAnalysisDto,
+    @Body() dto: UpdateSymptomAnalysisDto
   ) {
     return this.symptomAnalysisService.update(id, user.userId, dto);
   }
@@ -83,10 +75,7 @@ export class SymptomAnalysisController {
   @ApiOperation({ summary: '删除症状分析' })
   @ApiResponse({ status: 200, description: '分析删除成功' })
   @ApiResponse({ status: 404, description: '分析不存在' })
-  async delete(
-    @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
-  ) {
+  async delete(@CurrentUser() user: CurrentUserPayload, @Param('id', ParseIntPipe) id: number) {
     return this.symptomAnalysisService.delete(id, user.userId);
   }
 }

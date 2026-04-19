@@ -1,6 +1,5 @@
-import { IsOptional, IsNumber, IsDateString, ValidateNested } from 'class-validator';
+import { IsOptional, IsNumber, IsDateString, IsObject } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
 
 export class PredictionInputDto {
   @ApiPropertyOptional({ description: '血糖水平' })
@@ -55,11 +54,14 @@ export class CreatePredictionDto {
   @IsNumber()
   obesity_risk?: number;
 
-  @ApiPropertyOptional({ description: '输入数据' })
+  @ApiPropertyOptional({
+    description:
+      '可选：客户端补充或覆盖字段。服务端会将用户档案、健康记录、体检报告、症状分析历史等合并为基底后再与此对象浅合并（同名键以客户端为准）。',
+    type: 'object',
+  })
   @IsOptional()
-  @ValidateNested()
-  @Type(() => PredictionInputDto)
-  input_data?: PredictionInputDto;
+  @IsObject()
+  input_data?: Record<string, unknown>;
 
   @ApiPropertyOptional({ description: '预测日期' })
   @IsOptional()
@@ -88,9 +90,11 @@ export class UpdatePredictionDto {
   @IsNumber()
   obesity_risk?: number;
 
-  @ApiPropertyOptional({ description: '输入数据' })
+  @ApiPropertyOptional({
+    description: '可选：补充或覆盖写入 input_data 的字段（对象）。',
+    type: 'object',
+  })
   @IsOptional()
-  @ValidateNested()
-  @Type(() => PredictionInputDto)
-  input_data?: PredictionInputDto;
+  @IsObject()
+  input_data?: Record<string, unknown>;
 }

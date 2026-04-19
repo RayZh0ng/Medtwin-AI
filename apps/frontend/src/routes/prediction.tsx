@@ -1,16 +1,40 @@
-import * as React from 'react';
-import { createFileRoute } from '@tanstack/react-router';
 import { Layout } from '@/components/layout';
-import { Card, CardHeader, CardContent, CardTitle, Button, Badge, Loading } from '@/components/ui';
-import { Brain, Activity, Droplets, Scale, TrendingUp, AlertTriangle, Info } from 'lucide-react';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Loading } from '@/components/ui';
 import { diseasePredictionsApi } from '@/lib/api';
 import type { DiseasePrediction } from '@/types';
+import { createFileRoute } from '@tanstack/react-router';
+import { Activity, AlertTriangle, Brain, Droplets, Info, Scale, TrendingUp } from 'lucide-react';
+import * as React from 'react';
 
 const riskItems = [
-  { key: 'diabetes_risk', label: '糖尿病风险', icon: Droplets, color: '#ef4444', description: '基于血糖水平、生活习惯等因素评估' },
-  { key: 'heart_disease_risk', label: '心脏病风险', icon: Activity, color: '#f97316', description: '基于心率、胆固醇等因素评估' },
-  { key: 'hypertension_risk', label: '高血压风险', icon: TrendingUp, color: '#eab308', description: '基于血压水平、生活习惯等因素评估' },
-  { key: 'obesity_risk', label: '肥胖风险', icon: Scale, color: '#8b5cf6', description: '基于BMI、运动习惯等因素评估' },
+  {
+    key: 'diabetes_risk',
+    label: '糖尿病风险',
+    icon: Droplets,
+    color: '#ef4444',
+    description: '基于血糖水平、生活习惯等因素评估',
+  },
+  {
+    key: 'heart_disease_risk',
+    label: '心脏病风险',
+    icon: Activity,
+    color: '#f97316',
+    description: '基于心率、胆固醇等因素评估',
+  },
+  {
+    key: 'hypertension_risk',
+    label: '高血压风险',
+    icon: TrendingUp,
+    color: '#eab308',
+    description: '基于血压水平、生活习惯等因素评估',
+  },
+  {
+    key: 'obesity_risk',
+    label: '肥胖风险',
+    icon: Scale,
+    color: '#8b5cf6',
+    description: '基于BMI、运动习惯等因素评估',
+  },
 ];
 
 export const PredictionPage = () => {
@@ -26,20 +50,26 @@ export const PredictionPage = () => {
       try {
         const res = await diseasePredictionsApi.list({ limit: 1 });
         if (res.data?.data?.[0]) setPrediction(res.data.data[0]);
-      } catch { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
     } finally {
       setLoading(false);
     }
   };
 
-  React.useEffect(() => { loadPrediction(); }, []);
+  React.useEffect(() => {
+    loadPrediction();
+  }, []);
 
   const handleRefresh = async () => {
     setLoading(true);
     try {
-      const res = await diseasePredictionsApi.create({ input_data: {} });
+      const res = await diseasePredictionsApi.create({});
       setPrediction(res.data);
-    } catch { /* ignore */ } finally {
+    } catch {
+      /* ignore */
+    } finally {
       setLoading(false);
     }
   };
@@ -100,23 +130,35 @@ export const PredictionPage = () => {
                   <CardContent className="p-6">
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ backgroundColor: `${item.color}20` }}>
+                        <div
+                          className="w-12 h-12 rounded-xl flex items-center justify-center"
+                          style={{ backgroundColor: `${item.color}20` }}
+                        >
                           <Icon className="w-6 h-6" style={{ color: item.color }} />
                         </div>
                         <div>
-                          <h3 className="font-semibold text-slate-900 dark:text-white">{item.label}</h3>
-                          <p className="text-xs text-slate-500 dark:text-slate-400">{item.description}</p>
+                          <h3 className="font-semibold text-slate-900 dark:text-white">
+                            {item.label}
+                          </h3>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            {item.description}
+                          </p>
                         </div>
                       </div>
                       <Badge variant={variant}>{level}</Badge>
                     </div>
                     <div className="flex items-end gap-2">
-                      <span className="text-4xl font-bold" style={{ color: item.color }}>{value}</span>
+                      <span className="text-4xl font-bold" style={{ color: item.color }}>
+                        {value}
+                      </span>
                       <span className="text-slate-500 dark:text-slate-400 mb-1">%</span>
                     </div>
                     <div className="mt-4">
                       <div className="h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                        <div className="h-full rounded-full transition-all duration-500" style={{ width: `${value}%`, backgroundColor: item.color }} />
+                        <div
+                          className="h-full rounded-full transition-all duration-500"
+                          style={{ width: `${value}%`, backgroundColor: item.color }}
+                        />
                       </div>
                     </div>
                   </CardContent>

@@ -121,11 +121,55 @@ export interface DiseasePrediction {
   created_at: string;
 }
 
+/** POST /health-simulations request body mirrors this shape */
+export interface SimulationInputPayload {
+  sleep_hours: number;
+  sugar_intake: number;
+  daily_calories: number;
+  daily_exercise_minutes: number;
+}
+
+export interface SimulationInputSummary {
+  sleep_hours?: number;
+  daily_sugar_grams?: number;
+  daily_calories_kcal?: number;
+  daily_exercise_minutes?: number;
+}
+
+export interface SimulationRecommendations {
+  medical_advice?: string;
+  priority_actions?: string[];
+}
+
+export interface SimulationOverallAssessment {
+  summary?: string;
+  confidence?: string;
+  risk_level?: string;
+}
+
+/** Single dimension under predicted_health_effects — fields vary by dimension */
+export type HealthEffectBlock = Record<string, string>;
+
+export interface SimulationEstimatedOutcomes {
+  time_frame?: string;
+  likely_changes?: string[];
+}
+
+/** Full nested payload returned in simulation_result */
+export interface SimulationResultPayload {
+  input_summary?: SimulationInputSummary;
+  recommendations?: SimulationRecommendations;
+  overall_assessment?: SimulationOverallAssessment;
+  predicted_health_effects?: Record<string, HealthEffectBlock>;
+  estimated_short_term_outcomes?: SimulationEstimatedOutcomes;
+  estimated_long_term_outcomes?: SimulationEstimatedOutcomes;
+}
+
 export interface HealthSimulation {
   id: number;
   user_id: number;
-  simulation_input: Record<string, unknown>;
-  simulation_result?: Record<string, unknown>;
+  simulation_input: SimulationInputPayload | Record<string, unknown>;
+  simulation_result?: SimulationResultPayload | Record<string, unknown>;
   created_at: string;
 }
 

@@ -11,6 +11,7 @@ const TREND_PREDICTION_SCHEMA = {
       type: 'array',
       items: {
         type: 'object',
+        additionalProperties: false,
         properties: {
           date: { type: 'string', description: '预测日期' },
           predicted_weight: { type: 'number', description: '预测体重 kg' },
@@ -32,6 +33,7 @@ const TREND_PREDICTION_SCHEMA = {
     },
   },
   required: ['predictions', 'summary', 'suggestions'],
+  additionalProperties: false,
 };
 
 @Injectable()

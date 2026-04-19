@@ -1,20 +1,21 @@
 import {
+  Body,
   Controller,
+  DefaultValuePipe,
+  Delete,
   Get,
+  Param,
+  ParseIntPipe,
   Post,
   Put,
-  Delete,
-  Body,
-  Param,
   Query,
   UseGuards,
-  ParseIntPipe,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiBearerAuth } from '@nestjs/swagger';
-import { MedicalReportsService } from './medical-reports.service';
-import { CreateMedicalReportDto, UpdateMedicalReportDto } from './dto/medical-report.dto';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { ApiBearerAuth, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { CurrentUser, CurrentUserPayload } from '../auth/decorators/current-user.decorator';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { CreateMedicalReportDto, UpdateMedicalReportDto } from './dto/medical-report.dto';
+import { MedicalReportsService } from './medical-reports.service';
 
 @ApiTags('体检报告')
 @Controller('medical-reports')
@@ -26,10 +27,7 @@ export class MedicalReportsController {
   @Post()
   @ApiOperation({ summary: '创建体检报告记录' })
   @ApiResponse({ status: 201, description: '报告创建成功' })
-  async create(
-    @CurrentUser() user: CurrentUserPayload,
-    @Body() dto: CreateMedicalReportDto,
-  ) {
+  async create(@CurrentUser() user: CurrentUserPayload, @Body() dto: CreateMedicalReportDto) {
     return this.reportsService.create(user.userId, dto);
   }
 
@@ -40,10 +38,10 @@ export class MedicalReportsController {
   @ApiResponse({ status: 200, description: '返回报告列表' })
   async findAll(
     @CurrentUser() user: CurrentUserPayload,
-    @Query('limit') limit?: number,
-    @Query('offset') offset?: number,
+    @Query('limit', new DefaultValuePipe(30), ParseIntPipe) limit: number,
+    @Query('offset', new DefaultValuePipe(0), ParseIntPipe) offset: number
   ) {
-    return this.reportsService.findAllByUser(user.userId, limit || 30, offset || 0);
+    return this.reportsService.findAllByUser(user.userId, limit, offset);
   }
 
   @Get('latest-warning')
@@ -57,10 +55,7 @@ export class MedicalReportsController {
   @ApiOperation({ summary: '获取单条体检报告' })
   @ApiResponse({ status: 200, description: '返回报告详情' })
   @ApiResponse({ status: 404, description: '报告不存在' })
-  async findOne(
-    @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
-  ) {
+  async findOne(@CurrentUser() user: CurrentUserPayload, @Param('id', ParseIntPipe) id: number) {
     return this.reportsService.findOne(id, user.userId);
   }
 
@@ -71,7 +66,7 @@ export class MedicalReportsController {
   async update(
     @CurrentUser() user: CurrentUserPayload,
     @Param('id', ParseIntPipe) id: number,
-    @Body() dto: UpdateMedicalReportDto,
+    @Body() dto: UpdateMedicalReportDto
   ) {
     return this.reportsService.update(id, user.userId, dto);
   }
@@ -80,10 +75,7 @@ export class MedicalReportsController {
   @ApiOperation({ summary: '删除体检报告' })
   @ApiResponse({ status: 200, description: '报告删除成功' })
   @ApiResponse({ status: 404, description: '报告不存在' })
-  async delete(
-    @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
-  ) {
+  async delete(@CurrentUser() user: CurrentUserPayload, @Param('id', ParseIntPipe) id: number) {
     return this.reportsService.delete(id, user.userId);
   }
 }
