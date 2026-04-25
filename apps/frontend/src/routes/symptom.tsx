@@ -85,6 +85,10 @@ export const SymptomPage = () => {
   const aiResult = result?.ai_result as any;
   const possibleDiseases = aiResult?.possible_conditions ?? aiResult?.possible_diseases ?? [];
   const suggestions = aiResult?.suggestions ?? '';
+  const isResultPending =
+    !!result &&
+    (!Array.isArray(possibleDiseases) || possibleDiseases.length === 0) &&
+    !String(suggestions ?? '').trim();
 
   return (
     <Layout>
@@ -166,11 +170,25 @@ export const SymptomPage = () => {
 
                 <div className="flex justify-end">
                   <Button onClick={handleAnalyze} disabled={analyzing || (!symptomText.trim() && !uploadedFile)}>
-                    {analyzing ? <><Loading size="sm" className="mr-2" />分析中...</> : <><Stethoscope className="w-4 h-4 mr-2" />开始分析</>}
+                    {analyzing ? <><Loading size="sm" inline className="mr-2" />分析中...</> : <><Stethoscope className="w-4 h-4 mr-2" />开始分析</>}
                   </Button>
                 </div>
               </CardContent>
             </Card>
+
+            {analyzing && (
+              <Card className="border-emerald-200/70 bg-gradient-to-br from-emerald-50/80 to-cyan-50/50 dark:border-emerald-900/40 dark:from-emerald-950/30 dark:to-slate-900">
+                <CardContent className="py-10">
+                  <Loading
+                    size="lg"
+                    inline={false}
+                    label="AI 正在努力分析，请耐心等待"
+                    subLabel="我们正在结合症状描述与上传资料生成结论"
+                    fullWidth
+                  />
+                </CardContent>
+              </Card>
+            )}
 
             {result && (
               <Card>
@@ -181,6 +199,17 @@ export const SymptomPage = () => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
+                  {isResultPending && (
+                    <div className="rounded-xl border border-blue-200/70 bg-blue-50/80 p-4 dark:border-blue-900/40 dark:bg-blue-900/10">
+                      <Loading
+                        size="md"
+                        inline={false}
+                        label="AI 分析结果正在生成中"
+                        subLabel="当前为排队或处理中状态，请稍后刷新或查看历史记录"
+                        fullWidth
+                      />
+                    </div>
+                  )}
                   {Array.isArray(possibleDiseases) && possibleDiseases.length > 0 && (
                     <div>
                       <h4 className="font-medium text-slate-900 dark:text-white mb-3">可能疾病</h4>

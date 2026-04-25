@@ -146,8 +146,13 @@ export const ChatPage = () => {
                 <div className="w-8 h-8 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-full flex items-center justify-center flex-shrink-0">
                   <Bot className="w-4 h-4 text-white" />
                 </div>
-                <div className="flex items-center">
-                  <Loading />
+                <div className="bg-emerald-50 dark:bg-emerald-900/20 rounded-lg p-3">
+                  <Loading
+                    size="sm"
+                    inline={false}
+                    label="AI 正在思考中"
+                    subLabel="正在分析你的问题并组织答案"
+                  />
                 </div>
               </div>
             )}

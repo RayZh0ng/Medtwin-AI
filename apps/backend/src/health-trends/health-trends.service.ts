@@ -14,12 +14,18 @@ const TREND_PREDICTION_SCHEMA = {
         additionalProperties: false,
         properties: {
           date: { type: 'string', description: '预测日期' },
-          predicted_weight: { type: 'number', description: '预测体重 kg' },
-          predicted_blood_sugar: { type: 'number', description: '预测血糖 mmol/L' },
-          predicted_blood_pressure: { type: 'number', description: '预测收缩压 mmHg' },
+          predicted_weight: { type: ['number', 'null'], description: '预测体重 kg' },
+          predicted_blood_sugar: { type: ['number', 'null'], description: '预测血糖 mmol/L' },
+          predicted_blood_pressure: { type: ['number', 'null'], description: '预测收缩压 mmHg' },
           confidence: { type: 'number', description: '预测置信度 0-1' },
         },
-        required: ['date', 'confidence'],
+        required: [
+          'date',
+          'predicted_weight',
+          'predicted_blood_sugar',
+          'predicted_blood_pressure',
+          'confidence',
+        ],
       },
     },
     summary: {
@@ -41,7 +47,7 @@ export class HealthTrendsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly aiService: AIService,
-    private readonly prompts: AiPromptsService,
+    private readonly prompts: AiPromptsService
   ) {}
 
   async getTrend(userId: number, dto: GetHealthTrendDto): Promise<HealthTrendResponse> {
@@ -66,7 +72,10 @@ export class HealthTrendsService {
     }
 
     const historicalData = records.map((r) => ({
-      date: r.record_date instanceof Date ? r.record_date.toISOString().split('T')[0] : String(r.record_date),
+      date:
+        r.record_date instanceof Date
+          ? r.record_date.toISOString().split('T')[0]
+          : String(r.record_date),
       blood_sugar: r.blood_sugar ?? undefined,
       heart_rate: r.heart_rate ?? undefined,
       weight: r.weight ?? undefined,
@@ -105,7 +114,7 @@ export class HealthTrendsService {
 
   private generateSimplePredictions(
     historicalData: { date: string; weight?: number }[],
-    days: number,
+    days: number
   ) {
     if (historicalData.length < 2) return [];
     const last = historicalData[historicalData.length - 1];
@@ -115,7 +124,9 @@ export class HealthTrendsService {
       predDate.setDate(predDate.getDate() + Math.round((i / days) * 30));
       predictions.push({
         date: predDate.toISOString().split('T')[0],
-        predicted_weight: last.weight ? Number((last.weight - i * 0.01).toFixed(1)) : undefined,
+        predicted_weight: last.weight ? Number((last.weight - i * 0.01).toFixed(1)) : null,
+        predicted_blood_sugar: null,
+        predicted_blood_pressure: null,
         confidence: 0.5,
       });
     }

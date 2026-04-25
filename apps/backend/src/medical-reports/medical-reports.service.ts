@@ -1,14 +1,47 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AIService } from '../ai/ai.service';
 import { AiPromptsService } from '../ai-prompts/ai-prompts.service';
 import { SeaweedfsService } from '../upload/seaweedfs.service';
 import { CreateMedicalReportDto, UpdateMedicalReportDto } from './dto/medical-report.dto';
 import {
+  guessMediaTypeFromFilename,
+  loadFileBuffer,
+  mediaTypeForUploadedFileUrl,
+} from '../common/storage-file.helpers';
+import {
   extractTextFromPdfBuffer,
   loadReportPdfBuffer,
   truncateForPrompt,
 } from './report-pdf.helpers';
+
+const RASTER_IMAGE_EXT = /^(png|jpe?g|jpeg|webp|gif)$/i;
+
+function isRasterImageReport(fileType: string, reportName?: string | null): boolean {
+  const ft = fileType.toLowerCase().replace(/^\./, '');
+  if (RASTER_IMAGE_EXT.test(ft)) return true;
+  const name = (reportName ?? '').toLowerCase();
+  const m = name.match(/\.([a-z0-9]+)$/i);
+  return m ? RASTER_IMAGE_EXT.test(m[1]) : false;
+}
+
+/** Prefer文件名 / file_type，避免 URL 无扩展名时误用默认 image/jpeg */
+function resolveReportImageMediaType(
+  reportUrl: string,
+  fileType: string,
+  reportName?: string | null
+): string {
+  const name = reportName?.trim() ?? '';
+  if (/\.(png|jpe?g|jpeg|webp|gif)$/i.test(name)) {
+    return guessMediaTypeFromFilename(name);
+  }
+  const ft = fileType.toLowerCase().replace(/^\./, '');
+  if (RASTER_IMAGE_EXT.test(ft)) {
+    return guessMediaTypeFromFilename(`report.${ft === 'jpg' ? 'jpeg' : ft}`);
+  }
+  return mediaTypeForUploadedFileUrl(reportUrl);
+}
 
 /** 单类检验指标：网关要求 object 须 additionalProperties:false，且 required 覆盖全部 properties */
 const REPORT_METRIC_CATEGORY_SCHEMA = {
@@ -64,9 +97,21 @@ const REPORT_PARSING_SCHEMA = {
       items: { type: 'string' },
       description: '风险警告列表',
     },
-    summary: { type: 'string', description: '报告总体解读' },
+    summary: { type: 'string', description: '报告总体解读（简体中文，含关键结论）' },
+    recommendations: {
+      type: 'array',
+      items: { type: 'string' },
+      description: '基于体检报告的可执行建议（4-8 条）',
+    },
   },
-  required: ['health_score', 'parsed_data', 'abnormal_indicators', 'risk_warnings', 'summary'],
+  required: [
+    'health_score',
+    'parsed_data',
+    'abnormal_indicators',
+    'risk_warnings',
+    'summary',
+    'recommendations',
+  ],
 };
 
 @Injectable()
@@ -85,6 +130,8 @@ export class MedicalReportsService {
     let healthScore = dto.health_score;
     let abnormalIndicators = dto.abnormal_indicators ?? [];
     let riskWarnings = dto.risk_warnings ?? [];
+    let summary = dto.summary ?? '';
+    let recommendations = dto.recommendations ?? [];
     let parsedData = dto.parsed_data;
 
     if (dto.report_url && dto.file_type) {
@@ -111,27 +158,72 @@ export class MedicalReportsService {
           }
         }
 
+        let reportImageAttached = false;
+        let reportImageLoadFailed = false;
+        let reportImageBuffer: Buffer | null = null;
+        const isRaster = isRasterImageReport(dto.file_type, dto.report_name);
+        if (isRaster) {
+          reportImageBuffer = await loadFileBuffer(dto.report_url, (key) =>
+            this.seaweedfs.getFile(key)
+          );
+          if (reportImageBuffer?.length) {
+            reportImageAttached = true;
+          } else {
+            reportImageLoadFailed = true;
+            this.logger.warn(`未能下载报告图片: ${dto.report_url}`);
+          }
+        }
+
         const result = await this.aiService.analyze<{
           health_score: number;
           parsed_data: Record<string, unknown>;
           abnormal_indicators: string[];
           risk_warnings: string[];
           summary: string;
+          recommendations: string[];
         }>({
           system: this.prompts.reportParsingSystem,
-          prompt: this.prompts.buildReportParsingPrompt({
-            file_type: dto.file_type,
-            report_name: dto.report_name,
-            report_url: dto.report_url,
-            extracted_text: extractedText,
-          }),
+          prompt: this.prompts.buildReportParsingPrompt(
+            {
+              file_type: dto.file_type,
+              report_name: dto.report_name,
+              report_url: dto.report_url,
+              extracted_text: extractedText,
+            },
+            {
+              reportImageAttached,
+              reportImageLoadFailed: isRaster ? reportImageLoadFailed : false,
+            }
+          ),
           schema: REPORT_PARSING_SCHEMA,
+          vision:
+            reportImageAttached && reportImageBuffer
+              ? {
+                  images: [
+                    {
+                      data: reportImageBuffer,
+                      mediaType: resolveReportImageMediaType(
+                        dto.report_url,
+                        dto.file_type,
+                        dto.report_name
+                      ),
+                    },
+                  ],
+                }
+              : undefined,
         });
         aiResult = result;
         healthScore = aiResult.health_score as number;
         abnormalIndicators = (aiResult.abnormal_indicators as string[]) ?? abnormalIndicators;
         riskWarnings = (aiResult.risk_warnings as string[]) ?? riskWarnings;
-        parsedData = aiResult.parsed_data as typeof parsedData;
+        summary = (aiResult.summary as string) ?? summary;
+        recommendations = (aiResult.recommendations as string[]) ?? recommendations;
+        const metrics = (aiResult.parsed_data ?? {}) as Record<string, unknown>;
+        parsedData = {
+          ...metrics,
+          summary,
+          recommendations,
+        } as typeof parsedData;
       } catch (err) {
         aiResult = { error: 'AI解析失败', detail: String(err) };
       }
@@ -143,10 +235,12 @@ export class MedicalReportsService {
         report_name: dto.report_name,
         report_url: dto.report_url,
         file_type: dto.file_type,
-        parsed_data: parsedData as any,
+        parsed_data: parsedData as Prisma.InputJsonValue,
         health_score: healthScore,
         abnormal_indicators: abnormalIndicators,
         risk_warnings: riskWarnings,
+        summary,
+        recommendations,
         status: dto.status || 'completed',
       },
     });
@@ -178,10 +272,12 @@ export class MedicalReportsService {
       data: {
         report_name: dto.report_name,
         report_url: dto.report_url,
-        parsed_data: dto.parsed_data as any,
+        parsed_data: dto.parsed_data as Prisma.InputJsonValue,
         health_score: dto.health_score,
         abnormal_indicators: dto.abnormal_indicators,
         risk_warnings: dto.risk_warnings,
+        summary: dto.summary,
+        recommendations: dto.recommendations,
         status: dto.status,
         updated_at: new Date(),
       },

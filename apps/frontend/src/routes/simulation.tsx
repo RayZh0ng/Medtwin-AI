@@ -293,7 +293,7 @@ export const SimulationPage = () => {
                 <Button className="flex-1" onClick={handleSimulate} disabled={loading}>
                   {loading ? (
                     <>
-                      <Loading size="sm" className="mr-2" />
+                      <Loading size="sm" inline className="mr-2" />
                       模拟中...
                     </>
                   ) : (
@@ -311,6 +311,19 @@ export const SimulationPage = () => {
           </Card>
 
           <div className="space-y-6">
+            {loading && (
+              <Card className="border-emerald-200/70 bg-gradient-to-br from-emerald-50/80 to-cyan-50/50 dark:border-emerald-900/40 dark:from-emerald-950/30 dark:to-slate-900">
+                <CardContent className="py-10">
+                  <Loading
+                    size="lg"
+                    inline={false}
+                    label="AI 正在努力分析，请耐心等待"
+                    subLabel="正在根据当前参数模拟短期与长期健康变化"
+                    fullWidth
+                  />
+                </CardContent>
+              </Card>
+            )}
             {result ? (
               <>
                 {/* 综合评估 */}

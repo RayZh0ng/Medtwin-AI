@@ -31,7 +31,9 @@ predicted_health_effects 必须为且仅为以下 10 个固定子维度（键名
 body_weight、blood_pressure、blood_glucose、lipids、liver_health、insulin_resistance、body_fat_percentage、cardiovascular_risk、sleep_related_effects、exercise_related_effects。
 每个子维度对象必须且仅能包含以下 6 个字段名（键不可缺省，勿发明其它字段名）：risk、direction、expected_change、hdl_c、ldl_c、triglycerides。非血脂维度时 hdl_c、ldl_c、triglycerides 可填「不适用」或简短说明；lipids 维度请优先填写血脂三项。所有值为简体中文。`;
 
-  readonly reportParsingSystem = `你是一位专业的体检报告解读AI助手。请从用户上传的体检报告内容中提取关键健康指标，识别异常项，并给出健康评分和风险提示。
+  readonly reportParsingSystem = `你是一位专业的体检报告解读AI助手。请从用户上传的体检报告内容中提取关键健康指标，识别异常项，并给出健康评分、报告总结与行动建议。
+若消息中包含体检报告图像，必须结合图像中可见的检验项目、数值、单位与参考范围进行解读；无法从图中读出的内容勿编造，可写「未提供」或「无法识别」。
+请输出 4-8 条可执行建议（复查周期、生活方式优化、就诊科室等）；建议需与风险提示区分，避免机械重复。
 请注意：本系统不能替代医生诊断，仅提供参考性健康建议。`;
 
   readonly healthTrendSystem = `你是一位专业的健康趋势预测AI助手。请根据用户的历史健康数据，预测未来健康指标的变化趋势。
@@ -101,25 +103,42 @@ ${JSON.stringify(inputData, null, 2)}`;
 若某一无法从给定参数可靠推断，可在对应字段说明「信息不足」或弱化表述，勿虚构实验室数值。`;
   }
 
-  buildReportParsingPrompt(data: {
-    file_type?: string;
-    report_name?: string;
-    report_url?: string;
-    /** 服务端从 PDF 抽取的正文；无则模型仅能看到元数据 */
-    extracted_text?: string;
-  }): string {
-    const textBlock =
+  buildReportParsingPrompt(
+    data: {
+      file_type?: string;
+      report_name?: string;
+      report_url?: string;
+      /** 服务端从 PDF 抽取的正文；无则模型仅能看到元数据 */
+      extracted_text?: string;
+    },
+    options?: { reportImageAttached?: boolean; reportImageLoadFailed?: boolean }
+  ): string {
+    const imageBlock = options?.reportImageAttached
+      ? `【报告图像】本消息中已附带体检报告图像（像素内容）。请从中识别可见的检验项目、数值、单位与参考范围，据此填写 parsed_data 各类的 content，并给出 health_score、abnormal_indicators、risk_warnings、summary、recommendations。图中未出现或无法辨认的类别，content 中写「未提供」或「无法识别」，勿编造。\n`
+      : '';
+
+    const pdfTextBlock =
       data.extracted_text && data.extracted_text.length > 0
         ? `【报告正文（由系统从 PDF 提取，扫描件可能为空或不完整）】\n${data.extracted_text}\n`
+        : '';
+
+    let noContentBlock = '';
+    if (!options?.reportImageAttached && !(data.extracted_text && data.extracted_text.length > 0)) {
+      noContentBlock = options?.reportImageLoadFailed
+        ? `【说明】报告类型为图片，但服务端未能从存储下载或读取该文件。请如实说明局限，勿编造检验数值。\n`
         : `【说明】未提供可解析的报告正文（例如未能下载文件、PDF 为纯图片扫描件或网络不可达）。请如实说明局限，勿编造检验数值。\n`;
+    }
 
     return `请解析以下体检报告内容：
 报告类型：${data.file_type ?? '未知'}
 报告名称：${data.report_name ?? '未命名'}
 报告URL：${data.report_url}
 
-${textBlock}
-【输出结构】parsed_data 下各类指标（blood_glucose、cholesterol 等）必须为对象，且仅含字段 content（字符串）：填入该类指标摘要、键值说明或「未见异常/未提供」；勿在各类下使用其它键名。`;
+${imageBlock}${pdfTextBlock}${noContentBlock}
+【输出结构】
+1) parsed_data 下各类指标（blood_glucose、cholesterol 等）必须为对象，且仅含字段 content（字符串）：填入该类指标摘要、键值说明或「未见异常/未提供」；勿在各类下使用其它键名。
+2) summary 需给出完整中文总结（不少于 2 句，含核心结论）。
+3) recommendations 需给出 4-8 条可执行建议（简体中文短句），与 risk_warnings 职责区分：risk_warnings 说明风险，recommendations 给出行动。`;
   }
 
   buildTrendPredictionPrompt(

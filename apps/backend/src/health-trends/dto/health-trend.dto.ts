@@ -35,9 +35,9 @@ export class HealthTrendResponse {
   @ApiProperty({ description: '未来预测数据' })
   predictions: {
     date: string;
-    predicted_weight?: number;
-    predicted_blood_sugar?: number;
-    predicted_blood_pressure?: number;
+    predicted_weight: number | null;
+    predicted_blood_sugar: number | null;
+    predicted_blood_pressure: number | null;
     confidence: number;
   }[];
 

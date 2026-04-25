@@ -1,5 +1,5 @@
 import { IsOptional, IsString, IsNumber, IsArray, ValidateNested } from 'class-validator';
-import { ApiPropertyOptional, ApiExtraModels } from '@nestjs/swagger';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 
 export class IndicatorDto {
@@ -80,6 +80,17 @@ export class CreateMedicalReportDto {
   @IsOptional()
   @IsString()
   status?: string;
+
+  @ApiPropertyOptional({ description: '报告总结' })
+  @IsOptional()
+  @IsString()
+  summary?: string;
+
+  @ApiPropertyOptional({ description: '健康建议列表' })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  recommendations?: string[];
 }
 
 export class ParsedDataDto {
@@ -119,6 +130,17 @@ export class ParsedDataDto {
   @IsArray()
   @IsString({ each: true })
   risk_warnings?: string[];
+
+  @ApiPropertyOptional({ description: '报告总结' })
+  @IsOptional()
+  @IsString()
+  summary?: string;
+
+  @ApiPropertyOptional({ description: '健康建议列表' })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  recommendations?: string[];
 }
 
 export class UpdateMedicalReportDto {
@@ -159,4 +181,15 @@ export class UpdateMedicalReportDto {
   @IsOptional()
   @IsString()
   status?: string;
+
+  @ApiPropertyOptional({ description: '报告总结' })
+  @IsOptional()
+  @IsString()
+  summary?: string;
+
+  @ApiPropertyOptional({ description: '健康建议列表' })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  recommendations?: string[];
 }

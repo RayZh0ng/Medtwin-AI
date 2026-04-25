@@ -40,6 +40,11 @@ const riskItems = [
 export const PredictionPage = () => {
   const [prediction, setPrediction] = React.useState<DiseasePrediction | null>(null);
   const [loading, setLoading] = React.useState(true);
+  const isPredictionPending =
+    !!prediction &&
+    [prediction.diabetes_risk, prediction.heart_disease_risk, prediction.hypertension_risk, prediction.obesity_risk].some(
+      (value) => typeof value !== 'number' || Number.isNaN(value)
+    );
 
   const loadPrediction = async () => {
     setLoading(true);
@@ -89,7 +94,7 @@ export const PredictionPage = () => {
             <p className="text-slate-500 dark:text-slate-400">基于AI模型预测您的疾病风险</p>
           </div>
           <Button onClick={handleRefresh} disabled={loading}>
-            {loading ? <Loading size="sm" className="mr-2" /> : <Brain className="w-4 h-4 mr-2" />}
+            {loading ? <Loading size="sm" inline className="mr-2" /> : <Brain className="w-4 h-4 mr-2" />}
             重新预测
           </Button>
         </div>
@@ -111,7 +116,17 @@ export const PredictionPage = () => {
         )}
 
         {loading ? (
-          <div className="flex items-center justify-center py-20 text-slate-400">加载中...</div>
+          <Card className="border-emerald-200/70 bg-gradient-to-br from-emerald-50/80 to-cyan-50/50 dark:border-emerald-900/40 dark:from-emerald-950/30 dark:to-slate-900">
+            <CardContent className="py-14">
+              <Loading
+                size="lg"
+                inline={false}
+                label="AI 正在努力分析，请耐心等待"
+                subLabel="正在基于您的健康数据生成风险预测"
+                fullWidth
+              />
+            </CardContent>
+          </Card>
         ) : !prediction ? (
           <Card>
             <CardContent className="py-12 text-center">
@@ -166,6 +181,20 @@ export const PredictionPage = () => {
               );
             })}
           </div>
+        )}
+
+        {isPredictionPending && (
+          <Card className="border-blue-200/70 bg-blue-50/70 dark:border-blue-900/40 dark:bg-blue-900/10">
+            <CardContent className="py-6">
+              <Loading
+                size="md"
+                inline={false}
+                label="预测结果仍在生成中"
+                subLabel="系统正在处理，请稍后点击“重新预测”获取最新结果"
+                fullWidth
+              />
+            </CardContent>
+          </Card>
         )}
 
         {prediction && (

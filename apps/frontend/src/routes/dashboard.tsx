@@ -1,9 +1,9 @@
 import * as React from 'react';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { Layout } from '@/components/layout';
-import { Card, CardHeader, CardContent, CardTitle, Badge, Button } from '@/components/ui';
+import { Card, CardHeader, CardContent, CardTitle, Badge, Button, Loading } from '@/components/ui';
 import { cn } from '@/lib/utils';
-import { Activity, Heart, Droplets, Flame, Moon, TrendingUp, TrendingDown, ArrowRight, Brain, FlaskConical, Stethoscope, AlertTriangle, Stethoscope as StethoscopeIcon } from 'lucide-react';
+import { Activity, Heart, Droplets, Flame, Moon, TrendingUp, TrendingDown, ArrowRight, Brain, FlaskConical, Stethoscope, AlertTriangle, Stethoscope as StethoscopeIcon, Sparkles, ListChecks } from 'lucide-react';
 import { Line, Pie } from '@antv/g2plot';
 import { healthRecordsApi, healthTrendsApi, diseasePredictionsApi, symptomAnalysisApi, medicalReportsApi } from '@/lib/api';
 import type { HealthRecord, HealthStatistics, DiseasePrediction, SymptomAnalysis, HealthTrendResponse } from '@/types';
@@ -21,21 +21,28 @@ export const DashboardPage = () => {
   const [symptoms, setSymptoms] = React.useState<SymptomAnalysis[]>([]);
   const [latestWarning, setLatestWarning] = React.useState<{ warning_message: string; report_name: string } | null>(null);
   const [trendData, setTrendData] = React.useState<HealthTrendResponse | null>(null);
+  const [isTrendLoading, setIsTrendLoading] = React.useState(false);
   const [lineChartRef, setLineChartRef] = React.useState<HTMLDivElement | null>(null);
   const [pieChartRef, setPieChartRef] = React.useState<HTMLDivElement | null>(null);
   const navigate = useNavigate();
 
   React.useEffect(() => {
     const loadData = async () => {
+      setIsTrendLoading(true);
       try {
-        const [recordsRes, statsRes, predRes, symptomRes, warningRes, trendRes] = await Promise.all([
+        const trendPromise = healthTrendsApi
+          .getTrend({ predictDays: 30 })
+          .catch(() => null)
+          .finally(() => setIsTrendLoading(false));
+
+        const [recordsRes, statsRes, predRes, symptomRes, warningRes] = await Promise.all([
           healthRecordsApi.list({ limit: 30 }),
           healthRecordsApi.statistics(),
           diseasePredictionsApi.latest().catch(() => null),
           symptomAnalysisApi.list({ limit: 3 }).catch(() => null),
           medicalReportsApi.latestWarning().catch(() => null),
-          healthTrendsApi.getTrend({ predictDays: 30 }).catch(() => null),
         ]);
+        const trendRes = await trendPromise;
         setRecords(recordsRes.data ?? []);
         setStats(statsRes.data);
         if (predRes) setPrediction(predRes.data);
@@ -49,7 +56,7 @@ export const DashboardPage = () => {
 
   React.useEffect(() => {
     if (lineChartRef) {
-      const historyData = records.slice().reverse().map((r, i) => ({
+      const historyData = records.slice().reverse().map((r) => ({
         date: typeof r.record_date === 'string' ? r.record_date.split('T')[0] : String(r.record_date),
         value: r.blood_sugar ?? 5.5,
         type: '历史' as const,
@@ -69,12 +76,12 @@ export const DashboardPage = () => {
         yField: 'value',
         smooth: true,
         seriesField: 'type',
-        color: (type: string) => (type === '预测' ? '#f59e0b' : '#10b981'),
+        color: ['#10b981', '#f59e0b'],
         point: { size: 4, shape: 'circle' },
-        lineStyle: (type: string) => ({ lineDash: type === '预测' ? [4, 4] : [0, 0] }),
+        lineStyle: (datum: { type?: string }) => ({ lineDash: datum.type === '预测' ? [4, 4] : [0, 0] }),
         area: { style: { fill: 'l(270) 0:#ffffff 1:#10b98120' } },
         xAxis: { line: null, tickLine: null },
-        yAxis: { grid: true, gridLineDash: [4, 4] },
+        yAxis: { grid: { line: { style: { lineDash: [4, 4] } } } },
         legend: false,
       });
       line.render();
@@ -126,6 +133,12 @@ export const DashboardPage = () => {
     ? Math.round(100 - ((prediction.diabetes_risk + prediction.hypertension_risk + prediction.obesity_risk) / 3))
     : 92;
 
+  const trendSummary = trendData?.summary?.trim() ?? '';
+  const trendSuggestions = Array.isArray(trendData?.suggestions)
+    ? trendData!.suggestions.filter((s) => String(s).trim())
+    : [];
+  const showTrendInsights = trendSummary.length > 0 || trendSuggestions.length > 0;
+
   return (
     <Layout>
       <div className="space-y-6">
@@ -147,6 +160,18 @@ export const DashboardPage = () => {
           </div>
         </div>
 
+        {isTrendLoading && (
+          <div className="rounded-xl border border-emerald-200/70 bg-gradient-to-r from-emerald-50/90 to-cyan-50/70 p-4 dark:border-emerald-900/40 dark:from-emerald-950/40 dark:to-slate-900">
+            <Loading
+              size="sm"
+              inline={false}
+              label="AI 正在努力分析，请耐心等待"
+              subLabel="正在生成未来30天健康趋势预测"
+              fullWidth
+            />
+          </div>
+        )}
+
         {latestWarning && (
           <div className="flex items-start gap-3 p-4 border border-amber-200 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-800 rounded-lg">
             <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
@@ -163,9 +188,8 @@ export const DashboardPage = () => {
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
           {healthMetrics.map((metric) => {
             const Icon = metric.icon;
-            const statusColors: Record<string, string> = { normal: 'text-emerald-500', warning: 'text-amber-500', danger: 'text-red-500' };
             return (
-              <Card key={metric.label} hover>
+              <Card key={metric.label} className="transition-shadow hover:shadow-md">
                 <CardContent className="p-4">
                   <div className="flex items-start justify-between mb-3">
                     <div className="w-10 h-10 bg-slate-100 dark:bg-slate-800 rounded-lg flex items-center justify-center">
@@ -203,6 +227,64 @@ export const DashboardPage = () => {
             </CardContent>
           </Card>
         </div>
+
+        {showTrendInsights && (
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
+            {trendSummary ? (
+              <Card className="xl:col-span-3 overflow-hidden border-emerald-200/60 bg-gradient-to-br from-emerald-50/90 via-white to-cyan-50/40 shadow-sm dark:border-emerald-900/35 dark:from-emerald-950/45 dark:via-slate-900 dark:to-slate-900/80">
+                <CardHeader className="space-y-1 border-b border-emerald-100/80 pb-4 dark:border-emerald-900/30">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-400">
+                      <Sparkles className="h-4 w-4" />
+                    </div>
+                    <CardTitle className="text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
+                      AI 趋势解读
+                    </CardTitle>
+                    <Badge variant="info" className="font-normal">
+                      未来 30 天
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">基于健康记录与模型的综合分析摘要</p>
+                </CardHeader>
+                <CardContent className="pt-5">
+                  <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-200">{trendSummary}</p>
+                </CardContent>
+              </Card>
+            ) : null}
+            {trendSuggestions.length > 0 ? (
+              <Card
+                className={cn(
+                  'overflow-hidden border-slate-200/80 bg-white/80 shadow-sm dark:border-slate-800 dark:bg-slate-900/60',
+                  trendSummary ? 'xl:col-span-2' : 'xl:col-span-5'
+                )}
+              >
+                <CardHeader className="space-y-1 border-b border-slate-100 pb-4 dark:border-slate-800">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                      <ListChecks className="h-4 w-4" />
+                    </div>
+                    <CardTitle className="text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
+                      个性化建议
+                    </CardTitle>
+                  </div>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">可逐项对照执行，改善预测可靠性</p>
+                </CardHeader>
+                <CardContent className="pt-4">
+                  <ul className="space-y-3">
+                    {trendSuggestions.map((item, index) => (
+                      <li key={index} className="flex gap-3">
+                        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-xs font-semibold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
+                          {index + 1}
+                        </span>
+                        <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">{item}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+            ) : null}
+          </div>
+        )}
 
         <Card>
           <CardHeader><CardTitle>快捷操作</CardTitle></CardHeader>

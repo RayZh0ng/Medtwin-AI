@@ -53,9 +53,9 @@ export interface HealthTrendResponse {
   data: HealthTrend[];
   predictions: Array<{
     date: string;
-    predicted_weight?: number;
-    predicted_blood_sugar?: number;
-    predicted_blood_pressure?: number;
+    predicted_weight: number | null;
+    predicted_blood_sugar: number | null;
+    predicted_blood_pressure: number | null;
     confidence: number;
   }>;
   summary: string;
@@ -68,14 +68,16 @@ export interface MedicalReport {
   report_name?: string;
   report_url?: string;
   file_type?: string;
+  summary?: string;
+  recommendations?: string[];
   parsed_data?: {
-    blood_glucose?: { value: number; unit: string; status: string };
-    cholesterol?: { value: number; unit: string; status: string };
-    uric_acid?: { value: number; unit: string; status: string };
-    liver_function?: { value: number; unit: string; status: string };
-    blood_routine?: Record<string, unknown>;
-    urine_routine?: Record<string, unknown>;
-    other?: Record<string, unknown>;
+    blood_glucose?: { content?: string } | Record<string, unknown>;
+    cholesterol?: { content?: string } | Record<string, unknown>;
+    uric_acid?: { content?: string } | Record<string, unknown>;
+    liver_function?: { content?: string } | Record<string, unknown>;
+    blood_routine?: { content?: string } | Record<string, unknown>;
+    urine_routine?: { content?: string } | Record<string, unknown>;
+    other?: { content?: string } | Record<string, unknown>;
     indicators?: Array<{
       name: string;
       value: number;
@@ -87,6 +89,7 @@ export interface MedicalReport {
     abnormal_indicators?: string[];
     risk_warnings?: string[];
     summary?: string;
+    recommendations?: string[];
   };
   health_score?: number;
   abnormal_indicators?: string[];

@@ -45,6 +45,8 @@ CREATE TABLE IF NOT EXISTS medical_reports (
     health_score FLOAT,            -- 健康评分
     abnormal_indicators TEXT[],    -- 异常指标列表
     risk_warnings TEXT[],          -- 风险提示
+    summary TEXT,                  -- AI 总结
+    recommendations TEXT[] DEFAULT '{}', -- AI 建议列表
     status VARCHAR(20) DEFAULT 'pending',  -- pending, processed, failed
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
