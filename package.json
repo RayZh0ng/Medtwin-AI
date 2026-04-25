@@ -10,6 +10,7 @@
     "build": "pnpm -r build",
     "build:frontend": "pnpm -C apps/frontend build",
     "build:backend": "pnpm -C apps/backend build",
+    "start:prod": "pnpm -C apps/backend start:prod",
     "lint": "pnpm -r lint",
     "lint:frontend": "pnpm -C apps/frontend lint",
     "lint:backend": "pnpm -C apps/backend lint",
