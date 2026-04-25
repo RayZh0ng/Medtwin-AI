@@ -1,8 +1,8 @@
-import * as React from 'react';
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { AuthLayout } from '../components/layout/AuthLayout';
-import { Button, Input, Card } from '../components/ui';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { Heart, Lock, User } from 'lucide-react';
+import * as React from 'react';
+import { AuthLayout } from '../components/layout/AuthLayout';
+import { Button, Card, Input } from '../components/ui';
 import { authApi } from '../lib/api';
 
 export const LoginPage = () => {
@@ -127,7 +127,7 @@ export const LoginPage = () => {
             </div>
           )}
 
-          {isLogin && (
+          {/* {isLogin && (
             <div className="flex justify-end">
               <Link
                 to="/forgot-password"
@@ -136,7 +136,7 @@ export const LoginPage = () => {
                 忘记密码？
               </Link>
             </div>
-          )}
+          )} */}
 
           <Button type="submit" className="w-full" size="lg" disabled={loading}>
             {loading ? '处理中...' : isLogin ? '登录' : '注册'}

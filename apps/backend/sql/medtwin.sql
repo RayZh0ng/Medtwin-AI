@@ -3,6 +3,11 @@
 -- 数据库名: medtwindb
 -- ============================================================
 
+-- 0. 创建数据库并连接（需使用 psql 执行）
+SELECT 'CREATE DATABASE medtwindb'
+WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'medtwindb')\gexec
+\connect medtwindb;
+
 -- 1. 用户表
 CREATE TABLE IF NOT EXISTS users (
     id BIGSERIAL PRIMARY KEY,
@@ -116,34 +121,231 @@ CREATE TABLE IF NOT EXISTS chat_history (
 -- ============================================================
 
 -- 用户索引
-CREATE INDEX idx_users_email ON users(email);
-CREATE INDEX idx_users_username ON users(username);
-CREATE INDEX idx_users_role ON users(role);
+CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+CREATE INDEX IF NOT EXISTS idx_users_username ON users(username);
+CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
 
 -- 健康记录索引
-CREATE INDEX idx_health_records_user_id ON health_records(user_id);
-CREATE INDEX idx_health_records_date ON health_records(record_date);
-CREATE INDEX idx_health_records_user_date ON health_records(user_id, record_date);
+CREATE INDEX IF NOT EXISTS idx_health_records_user_id ON health_records(user_id);
+CREATE INDEX IF NOT EXISTS idx_health_records_date ON health_records(record_date);
+CREATE INDEX IF NOT EXISTS idx_health_records_user_date ON health_records(user_id, record_date);
 
 -- 体检报告索引
-CREATE INDEX idx_medical_reports_user_id ON medical_reports(user_id);
-CREATE INDEX idx_medical_reports_status ON medical_reports(status);
-CREATE INDEX idx_medical_reports_created ON medical_reports(created_at);
+CREATE INDEX IF NOT EXISTS idx_medical_reports_user_id ON medical_reports(user_id);
+CREATE INDEX IF NOT EXISTS idx_medical_reports_status ON medical_reports(status);
+CREATE INDEX IF NOT EXISTS idx_medical_reports_created ON medical_reports(created_at);
 
 -- 症状分析索引
-CREATE INDEX idx_symptom_analysis_user_id ON symptom_analysis(user_id);
-CREATE INDEX idx_symptom_analysis_risk_level ON symptom_analysis(risk_level);
+CREATE INDEX IF NOT EXISTS idx_symptom_analysis_user_id ON symptom_analysis(user_id);
+CREATE INDEX IF NOT EXISTS idx_symptom_analysis_risk_level ON symptom_analysis(risk_level);
 
 -- 疾病预测索引
-CREATE INDEX idx_disease_predictions_user_id ON disease_predictions(user_id);
-CREATE INDEX idx_disease_predictions_date ON disease_predictions(prediction_date);
+CREATE INDEX IF NOT EXISTS idx_disease_predictions_user_id ON disease_predictions(user_id);
+CREATE INDEX IF NOT EXISTS idx_disease_predictions_date ON disease_predictions(prediction_date);
 
 -- 健康模拟索引
-CREATE INDEX idx_health_simulations_user_id ON health_simulations(user_id);
+CREATE INDEX IF NOT EXISTS idx_health_simulations_user_id ON health_simulations(user_id);
 
 -- 聊天历史索引
-CREATE INDEX idx_chat_history_user_id ON chat_history(user_id);
-CREATE INDEX idx_chat_history_created ON chat_history(created_at);
+CREATE INDEX IF NOT EXISTS idx_chat_history_user_id ON chat_history(user_id);
+CREATE INDEX IF NOT EXISTS idx_chat_history_created ON chat_history(created_at);
+
+-- ============================================================
+-- 默认种子数据（可重复执行）
+-- ============================================================
+
+-- 默认用户: zhangsan / SecurePass123
+INSERT INTO users (
+    username,
+    email,
+    password,
+    age,
+    gender,
+    height,
+    weight,
+    family_history,
+    role
+) VALUES (
+    'zhangsan',
+    'zhangsan@medtwin.local',
+    '$2b$10$qkBGZAZ2wEFRK6JLJNWsWuvrhjF9fR.1EPzPGGSSLJDCNwZ3QwvI.',
+    29,
+    'male',
+    175,
+    72,
+    '父亲有高血压史，母亲有2型糖尿病史',
+    'user'
+) ON CONFLICT (username) DO UPDATE
+SET
+    email = EXCLUDED.email,
+    password = EXCLUDED.password,
+    age = EXCLUDED.age,
+    gender = EXCLUDED.gender,
+    height = EXCLUDED.height,
+    weight = EXCLUDED.weight,
+    family_history = EXCLUDED.family_history,
+    role = EXCLUDED.role,
+    updated_at = CURRENT_TIMESTAMP;
+
+-- 默认健康记录
+INSERT INTO health_records (
+    user_id,
+    blood_pressure,
+    blood_sugar,
+    heart_rate,
+    weight,
+    sleep_hours,
+    exercise_minutes,
+    record_date
+)
+SELECT
+    u.id,
+    '122/82',
+    5.6,
+    74,
+    72,
+    7.2,
+    35,
+    CURRENT_DATE - INTERVAL '1 day'
+FROM users u
+WHERE u.username = 'zhangsan'
+  AND NOT EXISTS (
+      SELECT 1
+      FROM health_records h
+      WHERE h.user_id = u.id
+        AND h.record_date = CURRENT_DATE - INTERVAL '1 day'
+  );
+
+-- 默认体检报告
+INSERT INTO medical_reports (
+    user_id,
+    report_name,
+    report_url,
+    file_type,
+    parsed_data,
+    health_score,
+    abnormal_indicators,
+    risk_warnings,
+    summary,
+    recommendations,
+    status
+)
+SELECT
+    u.id,
+    '2026年度基础体检报告',
+    'https://example.com/reports/zhangsan-2026-checkup.pdf',
+    'pdf',
+    '{"blood_pressure":"122/82","blood_sugar":5.6,"cholesterol":"5.1 mmol/L"}'::jsonb,
+    82.5,
+    ARRAY['总胆固醇偏高'],
+    ARRAY['建议3个月内复查血脂'],
+    '整体健康状况良好，代谢指标有轻微异常，建议通过饮食和运动干预。',
+    ARRAY['减少高脂饮食','每周有氧运动不少于150分钟','保持规律作息'],
+    'processed'
+FROM users u
+WHERE u.username = 'zhangsan'
+  AND NOT EXISTS (
+      SELECT 1
+      FROM medical_reports m
+      WHERE m.user_id = u.id
+        AND m.report_name = '2026年度基础体检报告'
+  );
+
+-- 默认症状分析
+INSERT INTO symptom_analysis (
+    user_id,
+    symptom_text,
+    image_url,
+    duration,
+    pain_level,
+    ai_result,
+    risk_level,
+    suggestions
+)
+SELECT
+    u.id,
+    '最近两天轻微头晕，偶尔伴随乏力，无明显胸痛或呼吸困难',
+    NULL,
+    '2天',
+    3,
+    '{"possible_conditions":[{"name":"睡眠不足","probability":0.48},{"name":"轻度应激反应","probability":0.32},{"name":"体位性低血压","probability":0.20}]}'::jsonb,
+    'low',
+    '建议优先保证睡眠和补水，观察48小时；若症状加重或持续，请尽快线下就医。'
+FROM users u
+WHERE u.username = 'zhangsan'
+  AND NOT EXISTS (
+      SELECT 1
+      FROM symptom_analysis s
+      WHERE s.user_id = u.id
+        AND s.symptom_text = '最近两天轻微头晕，偶尔伴随乏力，无明显胸痛或呼吸困难'
+  );
+
+-- 默认疾病风险预测
+INSERT INTO disease_predictions (
+    user_id,
+    diabetes_risk,
+    heart_disease_risk,
+    hypertension_risk,
+    obesity_risk,
+    input_data,
+    prediction_date
+)
+SELECT
+    u.id,
+    0.23,
+    0.18,
+    0.27,
+    0.21,
+    '{"age":29,"gender":"male","height":175,"weight":72,"family_history":"父亲高血压，母亲2型糖尿病"}'::jsonb,
+    CURRENT_DATE
+FROM users u
+WHERE u.username = 'zhangsan'
+  AND NOT EXISTS (
+      SELECT 1
+      FROM disease_predictions d
+      WHERE d.user_id = u.id
+        AND d.prediction_date = CURRENT_DATE
+  );
+
+-- 默认健康干预模拟
+INSERT INTO health_simulations (
+    user_id,
+    simulation_input,
+    simulation_result
+)
+SELECT
+    u.id,
+    '{"exercise_minutes":45,"sleep_hours":8,"sugar_intake":40,"daily_calories":2100}'::jsonb,
+    '{"bmi_change":-0.3,"blood_pressure_change":"122/82 -> 118/80","disease_risk_change":{"diabetes":-0.05,"hypertension":-0.04}}'::jsonb
+FROM users u
+WHERE u.username = 'zhangsan'
+  AND NOT EXISTS (
+      SELECT 1
+      FROM health_simulations hs
+      WHERE hs.user_id = u.id
+        AND hs.simulation_input = '{"exercise_minutes":45,"sleep_hours":8,"sugar_intake":40,"daily_calories":2100}'::jsonb
+  );
+
+-- 默认聊天历史
+INSERT INTO chat_history (
+    user_id,
+    question,
+    answer,
+    metadata
+)
+SELECT
+    u.id,
+    '最近体检提示胆固醇偏高，我应该怎么调整饮食？',
+    '建议减少油炸和高饱和脂肪食物，优先全谷物、鱼类、蔬果和豆类，每周至少运动150分钟，并在3个月后复查血脂。',
+    '{"round":1,"source":"seed","model":"gpt-4o-mini"}'::jsonb
+FROM users u
+WHERE u.username = 'zhangsan'
+  AND NOT EXISTS (
+      SELECT 1
+      FROM chat_history c
+      WHERE c.user_id = u.id
+        AND c.question = '最近体检提示胆固醇偏高，我应该怎么调整饮食？'
+  );
 
 -- ============================================================
 -- 注释说明
