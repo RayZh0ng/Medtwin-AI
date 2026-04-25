@@ -1,6 +1,9 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
+const rawApiBaseUrl = import.meta.env.VITE_API_BASE_URL || '/api';
+export const API_BASE_URL = rawApiBaseUrl.replace(/\/+$/, '');
+
+export const buildApiUrl = (path: string) => `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,

@@ -2,9 +2,8 @@ import * as React from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 import { Layout } from '@/components/layout';
 import { Card, CardContent, Button, Textarea, Loading } from '@/components/ui';
-import { MessageCircle, Send, User, Bot, Trash2 } from 'lucide-react';
+import { Send, User, Bot, Trash2 } from 'lucide-react';
 import { chatHistoryApi } from '@/lib/api';
-import type { ChatMessage } from '@/types';
 
 interface ChatMessageUI {
   id: number;

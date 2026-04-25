@@ -2,8 +2,8 @@ import * as React from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 import { Layout } from '@/components/layout';
 import { Card, CardHeader, CardContent, CardTitle, Button, Input, Textarea, Badge, Loading } from '@/components/ui';
-import { Stethoscope, Upload, Image, Lightbulb, X, FileText } from 'lucide-react';
-import { symptomAnalysisApi, uploadApi } from '@/lib/api';
+import { Stethoscope, Upload, Lightbulb, X, FileText } from 'lucide-react';
+import { buildApiUrl, symptomAnalysisApi, uploadApi } from '@/lib/api';
 import type { SymptomAnalysis } from '@/types';
 
 export const SymptomPage = () => {
@@ -36,7 +36,9 @@ export const SymptomPage = () => {
     // upload to get URL
     try {
       const res = await uploadApi.upload(file);
-      setImageUrl(res.data?.url ?? res.data?.key ? `${import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3010'}/upload/preview?key=${res.data.key}` : undefined);
+      const uploadedUrl = res.data?.url;
+      const uploadedKey = res.data?.key;
+      setImageUrl(uploadedUrl ?? (uploadedKey ? buildApiUrl(`/upload/preview?key=${uploadedKey}`) : undefined));
     } catch { /* ignore */ }
   };
 
@@ -67,7 +69,9 @@ export const SymptomPage = () => {
       if (file.type.startsWith('image/')) {
         setUploadedFile(file);
         uploadApi.upload(file).then((res) => {
-          setImageUrl(res.data?.url ?? res.data?.key ? `${import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3010'}/upload/preview?key=${res.data.key}` : undefined);
+          const uploadedUrl = res.data?.url;
+          const uploadedKey = res.data?.key;
+          setImageUrl(uploadedUrl ?? (uploadedKey ? buildApiUrl(`/upload/preview?key=${uploadedKey}`) : undefined));
         }).catch(() => {});
       }
     }

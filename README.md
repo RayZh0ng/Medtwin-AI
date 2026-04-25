@@ -73,3 +73,16 @@ export default defineConfig([
   },
 ]);
 ```
+
+## Environment variables
+
+Frontend uses mode-based Vite env files:
+
+- `.env.development`: local development (currently `VITE_API_BASE_URL=http://localhost:3010`)
+- `.env.production`: server deployment (currently `VITE_API_BASE_URL=/api`)
+- `.env.example`: template for team members
+
+`pnpm --filter @medtwin-ai/frontend dev` loads `.env.development`.
+`pnpm --filter @medtwin-ai/frontend build` loads `.env.production`.
+
+For production, configure your reverse proxy so `/api` is forwarded to backend service.

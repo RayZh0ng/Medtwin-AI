@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 import { Layout } from '@/components/layout';
-import { Card, CardHeader, CardContent, CardTitle, Button, Input, Badge } from '@/components/ui';
+import { Card, CardHeader, CardContent, CardTitle, Button, Input } from '@/components/ui';
 import {
   Activity,
   Heart,
@@ -71,7 +71,7 @@ export const HealthPage = () => {
         color: '#10b981',
         point: { size: 4, shape: 'circle' },
         xAxis: { line: null, tickLine: null },
-        yAxis: { grid: true, gridLineDash: [4, 4] },
+        yAxis: { grid: { line: { style: { lineDash: [4, 4] } } } },
       });
       chart.render();
       return () => chart.destroy();

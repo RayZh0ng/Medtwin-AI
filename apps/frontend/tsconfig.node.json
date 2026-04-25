@@ -17,7 +17,7 @@
     /* Paths */
     "baseUrl": ".",
     "paths": {
-      "@/*": ["/src/*"]
+      "@/*": ["src/*"]
     },
 
     /* Linting */
@@ -28,5 +28,5 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["apps/frontend/vite.config.ts"]
+  "include": ["vite.config.ts"]
 }
