@@ -5,7 +5,7 @@
       "credentials": [
         {
           "accessKey": "admin",
-          "secretKey": "admin123456"
+          "secretKey": "admin@233666"
         }
       ],
       "actions": ["Admin", "Read", "Write", "List"]

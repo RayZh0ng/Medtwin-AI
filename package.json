@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "pnpm -r --parallel dev",
+    "dev": "pnpm -C apps/frontend dev & pnpm -C apps/backend start:dev",
     "dev:frontend": "pnpm -C apps/frontend dev",
     "dev:backend": "pnpm -C apps/backend start:dev",
     "build": "pnpm -r build",

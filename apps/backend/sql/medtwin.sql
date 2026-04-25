@@ -3,10 +3,6 @@
 -- 数据库名: medtwindb
 -- ============================================================
 
--- 0. 创建数据库并连接（需使用 psql 执行）
-SELECT 'CREATE DATABASE medtwindb'
-WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'medtwindb')\gexec
-\connect medtwindb;
 
 -- 1. 用户表
 CREATE TABLE IF NOT EXISTS users (
@@ -187,7 +183,7 @@ SET
     role = EXCLUDED.role,
     updated_at = CURRENT_TIMESTAMP;
 
--- 默认健康记录
+-- 默认健康记录（最近20天）
 INSERT INTO health_records (
     user_id,
     blood_pressure,
@@ -200,20 +196,27 @@ INSERT INTO health_records (
 )
 SELECT
     u.id,
-    '122/82',
-    5.6,
-    74,
-    72,
-    7.2,
-    35,
-    CURRENT_DATE - INTERVAL '1 day'
+    CASE (g.day_offset % 5)
+        WHEN 0 THEN '118/78'
+        WHEN 1 THEN '120/80'
+        WHEN 2 THEN '122/82'
+        WHEN 3 THEN '124/84'
+        ELSE '126/85'
+    END AS blood_pressure,
+    ROUND((5.2 + (g.day_offset % 6) * 0.2)::numeric, 1)::float AS blood_sugar,
+    (68 + (g.day_offset % 10))::int AS heart_rate,
+    ROUND((71.5 + (g.day_offset % 5) * 0.3)::numeric, 1)::float AS weight,
+    ROUND((6.5 + (g.day_offset % 6) * 0.2)::numeric, 1)::float AS sleep_hours,
+    (25 + (g.day_offset % 8) * 5)::int AS exercise_minutes,
+    (CURRENT_DATE - (g.day_offset || ' day')::interval)::date AS record_date
 FROM users u
+JOIN generate_series(1, 20) AS g(day_offset) ON TRUE
 WHERE u.username = 'zhangsan'
   AND NOT EXISTS (
       SELECT 1
       FROM health_records h
       WHERE h.user_id = u.id
-        AND h.record_date = CURRENT_DATE - INTERVAL '1 day'
+        AND h.record_date = (CURRENT_DATE - (g.day_offset || ' day')::interval)::date
   );
 
 -- 默认体检报告
