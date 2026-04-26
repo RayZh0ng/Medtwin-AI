@@ -1,7 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import 'dotenv/config';
 import * as express from 'express';
+import './config/env';
 import { AppModule } from './app.module';
 
 async function bootstrap() {

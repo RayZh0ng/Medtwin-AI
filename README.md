@@ -59,10 +59,10 @@ pnpm install
 1. 后端环境变量（开发）
 
 ```bash
-cp apps/backend/.env.example apps/backend/.env
+cp apps/backend/.env.example apps/backend/.env.development
 ```
 
-编辑 `apps/backend/.env`，至少配置：
+编辑 `apps/backend/.env.development`，至少配置：
 
 ```env
 DATABASE_URL="postgresql://<db_user>:<url_encoded_password>@<db_host>:<db_port>/<db_name>"
@@ -317,7 +317,7 @@ location / {
 
 ## 10. 安全建议
 
-- 不要将 `.env`、`.env.production` 提交到仓库。
+- 不要将 `.env.development`、`.env.production` 提交到仓库。
 - 生产环境请使用高强度 `JWT_SECRET`，并定期轮换。
 - 上线前轮换所有历史泄露风险密钥（数据库、AI、对象存储）。
 - 建议仅开放 80/443，对数据库端口做白名单限制。
