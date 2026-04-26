@@ -50,6 +50,9 @@ export type UsersMinAggregateOutputType = {
   height: number | null
   weight: number | null
   family_history: string | null
+  pregnancy: boolean | null
+  health_status: string | null
+  blood_type: string | null
   role: string | null
   created_at: Date | null
   updated_at: Date | null
@@ -65,6 +68,9 @@ export type UsersMaxAggregateOutputType = {
   height: number | null
   weight: number | null
   family_history: string | null
+  pregnancy: boolean | null
+  health_status: string | null
+  blood_type: string | null
   role: string | null
   created_at: Date | null
   updated_at: Date | null
@@ -80,6 +86,11 @@ export type UsersCountAggregateOutputType = {
   height: number
   weight: number
   family_history: number
+  pregnancy: number
+  medications: number
+  allergies: number
+  health_status: number
+  blood_type: number
   role: number
   created_at: number
   updated_at: number
@@ -111,6 +122,9 @@ export type UsersMinAggregateInputType = {
   height?: true
   weight?: true
   family_history?: true
+  pregnancy?: true
+  health_status?: true
+  blood_type?: true
   role?: true
   created_at?: true
   updated_at?: true
@@ -126,6 +140,9 @@ export type UsersMaxAggregateInputType = {
   height?: true
   weight?: true
   family_history?: true
+  pregnancy?: true
+  health_status?: true
+  blood_type?: true
   role?: true
   created_at?: true
   updated_at?: true
@@ -141,6 +158,11 @@ export type UsersCountAggregateInputType = {
   height?: true
   weight?: true
   family_history?: true
+  pregnancy?: true
+  medications?: true
+  allergies?: true
+  health_status?: true
+  blood_type?: true
   role?: true
   created_at?: true
   updated_at?: true
@@ -243,6 +265,11 @@ export type UsersGroupByOutputType = {
   height: number | null
   weight: number | null
   family_history: string | null
+  pregnancy: boolean | null
+  medications: string[]
+  allergies: string[]
+  health_status: string | null
+  blood_type: string | null
   role: string | null
   created_at: Date | null
   updated_at: Date | null
@@ -281,6 +308,11 @@ export type usersWhereInput = {
   height?: Prisma.FloatNullableFilter<"users"> | number | null
   weight?: Prisma.FloatNullableFilter<"users"> | number | null
   family_history?: Prisma.StringNullableFilter<"users"> | string | null
+  pregnancy?: Prisma.BoolNullableFilter<"users"> | boolean | null
+  medications?: Prisma.StringNullableListFilter<"users">
+  allergies?: Prisma.StringNullableListFilter<"users">
+  health_status?: Prisma.StringNullableFilter<"users"> | string | null
+  blood_type?: Prisma.StringNullableFilter<"users"> | string | null
   role?: Prisma.StringNullableFilter<"users"> | string | null
   created_at?: Prisma.DateTimeNullableFilter<"users"> | Date | string | null
   updated_at?: Prisma.DateTimeNullableFilter<"users"> | Date | string | null
@@ -302,6 +334,11 @@ export type usersOrderByWithRelationInput = {
   height?: Prisma.SortOrderInput | Prisma.SortOrder
   weight?: Prisma.SortOrderInput | Prisma.SortOrder
   family_history?: Prisma.SortOrderInput | Prisma.SortOrder
+  pregnancy?: Prisma.SortOrderInput | Prisma.SortOrder
+  medications?: Prisma.SortOrder
+  allergies?: Prisma.SortOrder
+  health_status?: Prisma.SortOrderInput | Prisma.SortOrder
+  blood_type?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrderInput | Prisma.SortOrder
   updated_at?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -326,6 +363,11 @@ export type usersWhereUniqueInput = Prisma.AtLeast<{
   height?: Prisma.FloatNullableFilter<"users"> | number | null
   weight?: Prisma.FloatNullableFilter<"users"> | number | null
   family_history?: Prisma.StringNullableFilter<"users"> | string | null
+  pregnancy?: Prisma.BoolNullableFilter<"users"> | boolean | null
+  medications?: Prisma.StringNullableListFilter<"users">
+  allergies?: Prisma.StringNullableListFilter<"users">
+  health_status?: Prisma.StringNullableFilter<"users"> | string | null
+  blood_type?: Prisma.StringNullableFilter<"users"> | string | null
   role?: Prisma.StringNullableFilter<"users"> | string | null
   created_at?: Prisma.DateTimeNullableFilter<"users"> | Date | string | null
   updated_at?: Prisma.DateTimeNullableFilter<"users"> | Date | string | null
@@ -347,6 +389,11 @@ export type usersOrderByWithAggregationInput = {
   height?: Prisma.SortOrderInput | Prisma.SortOrder
   weight?: Prisma.SortOrderInput | Prisma.SortOrder
   family_history?: Prisma.SortOrderInput | Prisma.SortOrder
+  pregnancy?: Prisma.SortOrderInput | Prisma.SortOrder
+  medications?: Prisma.SortOrder
+  allergies?: Prisma.SortOrder
+  health_status?: Prisma.SortOrderInput | Prisma.SortOrder
+  blood_type?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrderInput | Prisma.SortOrder
   updated_at?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -370,6 +417,11 @@ export type usersScalarWhereWithAggregatesInput = {
   height?: Prisma.FloatNullableWithAggregatesFilter<"users"> | number | null
   weight?: Prisma.FloatNullableWithAggregatesFilter<"users"> | number | null
   family_history?: Prisma.StringNullableWithAggregatesFilter<"users"> | string | null
+  pregnancy?: Prisma.BoolNullableWithAggregatesFilter<"users"> | boolean | null
+  medications?: Prisma.StringNullableListFilter<"users">
+  allergies?: Prisma.StringNullableListFilter<"users">
+  health_status?: Prisma.StringNullableWithAggregatesFilter<"users"> | string | null
+  blood_type?: Prisma.StringNullableWithAggregatesFilter<"users"> | string | null
   role?: Prisma.StringNullableWithAggregatesFilter<"users"> | string | null
   created_at?: Prisma.DateTimeNullableWithAggregatesFilter<"users"> | Date | string | null
   updated_at?: Prisma.DateTimeNullableWithAggregatesFilter<"users"> | Date | string | null
@@ -385,6 +437,11 @@ export type usersCreateInput = {
   height?: number | null
   weight?: number | null
   family_history?: string | null
+  pregnancy?: boolean | null
+  medications?: Prisma.usersCreatemedicationsInput | string[]
+  allergies?: Prisma.usersCreateallergiesInput | string[]
+  health_status?: string | null
+  blood_type?: string | null
   role?: string | null
   created_at?: Date | string | null
   updated_at?: Date | string | null
@@ -406,6 +463,11 @@ export type usersUncheckedCreateInput = {
   height?: number | null
   weight?: number | null
   family_history?: string | null
+  pregnancy?: boolean | null
+  medications?: Prisma.usersCreatemedicationsInput | string[]
+  allergies?: Prisma.usersCreateallergiesInput | string[]
+  health_status?: string | null
+  blood_type?: string | null
   role?: string | null
   created_at?: Date | string | null
   updated_at?: Date | string | null
@@ -427,6 +489,11 @@ export type usersUpdateInput = {
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   family_history?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pregnancy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  medications?: Prisma.usersUpdatemedicationsInput | string[]
+  allergies?: Prisma.usersUpdateallergiesInput | string[]
+  health_status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blood_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updated_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -448,6 +515,11 @@ export type usersUncheckedUpdateInput = {
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   family_history?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pregnancy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  medications?: Prisma.usersUpdatemedicationsInput | string[]
+  allergies?: Prisma.usersUpdateallergiesInput | string[]
+  health_status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blood_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updated_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -469,6 +541,11 @@ export type usersCreateManyInput = {
   height?: number | null
   weight?: number | null
   family_history?: string | null
+  pregnancy?: boolean | null
+  medications?: Prisma.usersCreatemedicationsInput | string[]
+  allergies?: Prisma.usersCreateallergiesInput | string[]
+  health_status?: string | null
+  blood_type?: string | null
   role?: string | null
   created_at?: Date | string | null
   updated_at?: Date | string | null
@@ -484,6 +561,11 @@ export type usersUpdateManyMutationInput = {
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   family_history?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pregnancy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  medications?: Prisma.usersUpdatemedicationsInput | string[]
+  allergies?: Prisma.usersUpdateallergiesInput | string[]
+  health_status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blood_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updated_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -499,6 +581,11 @@ export type usersUncheckedUpdateManyInput = {
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   family_history?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pregnancy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  medications?: Prisma.usersUpdatemedicationsInput | string[]
+  allergies?: Prisma.usersUpdateallergiesInput | string[]
+  health_status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blood_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updated_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -519,6 +606,11 @@ export type usersCountOrderByAggregateInput = {
   height?: Prisma.SortOrder
   weight?: Prisma.SortOrder
   family_history?: Prisma.SortOrder
+  pregnancy?: Prisma.SortOrder
+  medications?: Prisma.SortOrder
+  allergies?: Prisma.SortOrder
+  health_status?: Prisma.SortOrder
+  blood_type?: Prisma.SortOrder
   role?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -541,6 +633,9 @@ export type usersMaxOrderByAggregateInput = {
   height?: Prisma.SortOrder
   weight?: Prisma.SortOrder
   family_history?: Prisma.SortOrder
+  pregnancy?: Prisma.SortOrder
+  health_status?: Prisma.SortOrder
+  blood_type?: Prisma.SortOrder
   role?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -556,6 +651,9 @@ export type usersMinOrderByAggregateInput = {
   height?: Prisma.SortOrder
   weight?: Prisma.SortOrder
   family_history?: Prisma.SortOrder
+  pregnancy?: Prisma.SortOrder
+  health_status?: Prisma.SortOrder
+  blood_type?: Prisma.SortOrder
   role?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
@@ -652,6 +750,28 @@ export type usersUpdateOneRequiredWithoutSymptom_analysisNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutSymptom_analysisInput, Prisma.usersUpdateWithoutSymptom_analysisInput>, Prisma.usersUncheckedUpdateWithoutSymptom_analysisInput>
 }
 
+export type usersCreatemedicationsInput = {
+  set: string[]
+}
+
+export type usersCreateallergiesInput = {
+  set: string[]
+}
+
+export type NullableBoolFieldUpdateOperationsInput = {
+  set?: boolean | null
+}
+
+export type usersUpdatemedicationsInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
+export type usersUpdateallergiesInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
 export type usersCreateWithoutChat_historyInput = {
   id?: bigint | number
   username: string
@@ -662,6 +782,11 @@ export type usersCreateWithoutChat_historyInput = {
   height?: number | null
   weight?: number | null
   family_history?: string | null
+  pregnancy?: boolean | null
+  medications?: Prisma.usersCreatemedicationsInput | string[]
+  allergies?: Prisma.usersCreateallergiesInput | string[]
+  health_status?: string | null
+  blood_type?: string | null
   role?: string | null
   created_at?: Date | string | null
   updated_at?: Date | string | null
@@ -682,6 +807,11 @@ export type usersUncheckedCreateWithoutChat_historyInput = {
   height?: number | null
   weight?: number | null
   family_history?: string | null
+  pregnancy?: boolean | null
+  medications?: Prisma.usersCreatemedicationsInput | string[]
+  allergies?: Prisma.usersCreateallergiesInput | string[]
+  health_status?: string | null
+  blood_type?: string | null
   role?: string | null
   created_at?: Date | string | null
   updated_at?: Date | string | null
@@ -718,6 +848,11 @@ export type usersUpdateWithoutChat_historyInput = {
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   family_history?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pregnancy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  medications?: Prisma.usersUpdatemedicationsInput | string[]
+  allergies?: Prisma.usersUpdateallergiesInput | string[]
+  health_status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blood_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updated_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -738,6 +873,11 @@ export type usersUncheckedUpdateWithoutChat_historyInput = {
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   family_history?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pregnancy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  medications?: Prisma.usersUpdatemedicationsInput | string[]
+  allergies?: Prisma.usersUpdateallergiesInput | string[]
+  health_status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blood_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updated_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -758,6 +898,11 @@ export type usersCreateWithoutDisease_predictionsInput = {
   height?: number | null
   weight?: number | null
   family_history?: string | null
+  pregnancy?: boolean | null
+  medications?: Prisma.usersCreatemedicationsInput | string[]
+  allergies?: Prisma.usersCreateallergiesInput | string[]
+  health_status?: string | null
+  blood_type?: string | null
   role?: string | null
   created_at?: Date | string | null
   updated_at?: Date | string | null
@@ -778,6 +923,11 @@ export type usersUncheckedCreateWithoutDisease_predictionsInput = {
   height?: number | null
   weight?: number | null
   family_history?: string | null
+  pregnancy?: boolean | null
+  medications?: Prisma.usersCreatemedicationsInput | string[]
+  allergies?: Prisma.usersCreateallergiesInput | string[]
+  health_status?: string | null
+  blood_type?: string | null
   role?: string | null
   created_at?: Date | string | null
   updated_at?: Date | string | null
@@ -814,6 +964,11 @@ export type usersUpdateWithoutDisease_predictionsInput = {
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   family_history?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pregnancy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  medications?: Prisma.usersUpdatemedicationsInput | string[]
+  allergies?: Prisma.usersUpdateallergiesInput | string[]
+  health_status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blood_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updated_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -834,6 +989,11 @@ export type usersUncheckedUpdateWithoutDisease_predictionsInput = {
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   family_history?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pregnancy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  medications?: Prisma.usersUpdatemedicationsInput | string[]
+  allergies?: Prisma.usersUpdateallergiesInput | string[]
+  health_status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blood_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updated_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -854,6 +1014,11 @@ export type usersCreateWithoutHealth_recordsInput = {
   height?: number | null
   weight?: number | null
   family_history?: string | null
+  pregnancy?: boolean | null
+  medications?: Prisma.usersCreatemedicationsInput | string[]
+  allergies?: Prisma.usersCreateallergiesInput | string[]
+  health_status?: string | null
+  blood_type?: string | null
   role?: string | null
   created_at?: Date | string | null
   updated_at?: Date | string | null
@@ -874,6 +1039,11 @@ export type usersUncheckedCreateWithoutHealth_recordsInput = {
   height?: number | null
   weight?: number | null
   family_history?: string | null
+  pregnancy?: boolean | null
+  medications?: Prisma.usersCreatemedicationsInput | string[]
+  allergies?: Prisma.usersCreateallergiesInput | string[]
+  health_status?: string | null
+  blood_type?: string | null
   role?: string | null
   created_at?: Date | string | null
   updated_at?: Date | string | null
@@ -910,6 +1080,11 @@ export type usersUpdateWithoutHealth_recordsInput = {
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   family_history?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pregnancy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  medications?: Prisma.usersUpdatemedicationsInput | string[]
+  allergies?: Prisma.usersUpdateallergiesInput | string[]
+  health_status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blood_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updated_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -930,6 +1105,11 @@ export type usersUncheckedUpdateWithoutHealth_recordsInput = {
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   family_history?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pregnancy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  medications?: Prisma.usersUpdatemedicationsInput | string[]
+  allergies?: Prisma.usersUpdateallergiesInput | string[]
+  health_status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blood_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updated_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -950,6 +1130,11 @@ export type usersCreateWithoutHealth_simulationsInput = {
   height?: number | null
   weight?: number | null
   family_history?: string | null
+  pregnancy?: boolean | null
+  medications?: Prisma.usersCreatemedicationsInput | string[]
+  allergies?: Prisma.usersCreateallergiesInput | string[]
+  health_status?: string | null
+  blood_type?: string | null
   role?: string | null
   created_at?: Date | string | null
   updated_at?: Date | string | null
@@ -970,6 +1155,11 @@ export type usersUncheckedCreateWithoutHealth_simulationsInput = {
   height?: number | null
   weight?: number | null
   family_history?: string | null
+  pregnancy?: boolean | null
+  medications?: Prisma.usersCreatemedicationsInput | string[]
+  allergies?: Prisma.usersCreateallergiesInput | string[]
+  health_status?: string | null
+  blood_type?: string | null
   role?: string | null
   created_at?: Date | string | null
   updated_at?: Date | string | null
@@ -1006,6 +1196,11 @@ export type usersUpdateWithoutHealth_simulationsInput = {
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   family_history?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pregnancy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  medications?: Prisma.usersUpdatemedicationsInput | string[]
+  allergies?: Prisma.usersUpdateallergiesInput | string[]
+  health_status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blood_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updated_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1026,6 +1221,11 @@ export type usersUncheckedUpdateWithoutHealth_simulationsInput = {
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   family_history?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pregnancy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  medications?: Prisma.usersUpdatemedicationsInput | string[]
+  allergies?: Prisma.usersUpdateallergiesInput | string[]
+  health_status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blood_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updated_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1046,6 +1246,11 @@ export type usersCreateWithoutMedical_reportsInput = {
   height?: number | null
   weight?: number | null
   family_history?: string | null
+  pregnancy?: boolean | null
+  medications?: Prisma.usersCreatemedicationsInput | string[]
+  allergies?: Prisma.usersCreateallergiesInput | string[]
+  health_status?: string | null
+  blood_type?: string | null
   role?: string | null
   created_at?: Date | string | null
   updated_at?: Date | string | null
@@ -1066,6 +1271,11 @@ export type usersUncheckedCreateWithoutMedical_reportsInput = {
   height?: number | null
   weight?: number | null
   family_history?: string | null
+  pregnancy?: boolean | null
+  medications?: Prisma.usersCreatemedicationsInput | string[]
+  allergies?: Prisma.usersCreateallergiesInput | string[]
+  health_status?: string | null
+  blood_type?: string | null
   role?: string | null
   created_at?: Date | string | null
   updated_at?: Date | string | null
@@ -1102,6 +1312,11 @@ export type usersUpdateWithoutMedical_reportsInput = {
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   family_history?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pregnancy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  medications?: Prisma.usersUpdatemedicationsInput | string[]
+  allergies?: Prisma.usersUpdateallergiesInput | string[]
+  health_status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blood_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updated_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1122,6 +1337,11 @@ export type usersUncheckedUpdateWithoutMedical_reportsInput = {
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   family_history?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pregnancy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  medications?: Prisma.usersUpdatemedicationsInput | string[]
+  allergies?: Prisma.usersUpdateallergiesInput | string[]
+  health_status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blood_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updated_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1142,6 +1362,11 @@ export type usersCreateWithoutSymptom_analysisInput = {
   height?: number | null
   weight?: number | null
   family_history?: string | null
+  pregnancy?: boolean | null
+  medications?: Prisma.usersCreatemedicationsInput | string[]
+  allergies?: Prisma.usersCreateallergiesInput | string[]
+  health_status?: string | null
+  blood_type?: string | null
   role?: string | null
   created_at?: Date | string | null
   updated_at?: Date | string | null
@@ -1162,6 +1387,11 @@ export type usersUncheckedCreateWithoutSymptom_analysisInput = {
   height?: number | null
   weight?: number | null
   family_history?: string | null
+  pregnancy?: boolean | null
+  medications?: Prisma.usersCreatemedicationsInput | string[]
+  allergies?: Prisma.usersCreateallergiesInput | string[]
+  health_status?: string | null
+  blood_type?: string | null
   role?: string | null
   created_at?: Date | string | null
   updated_at?: Date | string | null
@@ -1198,6 +1428,11 @@ export type usersUpdateWithoutSymptom_analysisInput = {
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   family_history?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pregnancy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  medications?: Prisma.usersUpdatemedicationsInput | string[]
+  allergies?: Prisma.usersUpdateallergiesInput | string[]
+  health_status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blood_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updated_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1218,6 +1453,11 @@ export type usersUncheckedUpdateWithoutSymptom_analysisInput = {
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   family_history?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pregnancy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  medications?: Prisma.usersUpdatemedicationsInput | string[]
+  allergies?: Prisma.usersUpdateallergiesInput | string[]
+  health_status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blood_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updated_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1314,6 +1554,11 @@ export type usersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   height?: boolean
   weight?: boolean
   family_history?: boolean
+  pregnancy?: boolean
+  medications?: boolean
+  allergies?: boolean
+  health_status?: boolean
+  blood_type?: boolean
   role?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -1336,6 +1581,11 @@ export type usersSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   height?: boolean
   weight?: boolean
   family_history?: boolean
+  pregnancy?: boolean
+  medications?: boolean
+  allergies?: boolean
+  health_status?: boolean
+  blood_type?: boolean
   role?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -1351,6 +1601,11 @@ export type usersSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   height?: boolean
   weight?: boolean
   family_history?: boolean
+  pregnancy?: boolean
+  medications?: boolean
+  allergies?: boolean
+  health_status?: boolean
+  blood_type?: boolean
   role?: boolean
   created_at?: boolean
   updated_at?: boolean
@@ -1366,12 +1621,17 @@ export type usersSelectScalar = {
   height?: boolean
   weight?: boolean
   family_history?: boolean
+  pregnancy?: boolean
+  medications?: boolean
+  allergies?: boolean
+  health_status?: boolean
+  blood_type?: boolean
   role?: boolean
   created_at?: boolean
   updated_at?: boolean
 }
 
-export type usersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "username" | "email" | "password" | "age" | "gender" | "height" | "weight" | "family_history" | "role" | "created_at" | "updated_at", ExtArgs["result"]["users"]>
+export type usersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "username" | "email" | "password" | "age" | "gender" | "height" | "weight" | "family_history" | "pregnancy" | "medications" | "allergies" | "health_status" | "blood_type" | "role" | "created_at" | "updated_at", ExtArgs["result"]["users"]>
 export type usersInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   chat_history?: boolean | Prisma.users$chat_historyArgs<ExtArgs>
   disease_predictions?: boolean | Prisma.users$disease_predictionsArgs<ExtArgs>
@@ -1404,6 +1664,11 @@ export type $usersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     height: number | null
     weight: number | null
     family_history: string | null
+    pregnancy: boolean | null
+    medications: string[]
+    allergies: string[]
+    health_status: string | null
+    blood_type: string | null
     role: string | null
     created_at: Date | null
     updated_at: Date | null
@@ -1845,6 +2110,11 @@ export interface usersFieldRefs {
   readonly height: Prisma.FieldRef<"users", 'Float'>
   readonly weight: Prisma.FieldRef<"users", 'Float'>
   readonly family_history: Prisma.FieldRef<"users", 'String'>
+  readonly pregnancy: Prisma.FieldRef<"users", 'Boolean'>
+  readonly medications: Prisma.FieldRef<"users", 'String[]'>
+  readonly allergies: Prisma.FieldRef<"users", 'String[]'>
+  readonly health_status: Prisma.FieldRef<"users", 'String'>
+  readonly blood_type: Prisma.FieldRef<"users", 'String'>
   readonly role: Prisma.FieldRef<"users", 'String'>
   readonly created_at: Prisma.FieldRef<"users", 'DateTime'>
   readonly updated_at: Prisma.FieldRef<"users", 'DateTime'>

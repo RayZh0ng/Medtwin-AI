@@ -15,6 +15,11 @@ CREATE TABLE IF NOT EXISTS users (
     height FLOAT,           -- 身高 (cm)
     weight FLOAT,           -- 体重 (kg)
     family_history TEXT,   -- 家族病史
+    pregnancy BOOLEAN,      -- 是否怀孕（可空表示不适用/未知）
+    medications TEXT[] DEFAULT '{}', -- 用药信息
+    allergies TEXT[] DEFAULT '{}',   -- 过敏信息
+    health_status VARCHAR(300), -- 健康状况（最长300字）
+    blood_type VARCHAR(5),    -- 血型
     role VARCHAR(20) DEFAULT 'user',  -- 'user' 或 'admin'
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -76,6 +81,7 @@ CREATE TABLE IF NOT EXISTS disease_predictions (
     hypertension_risk FLOAT,     -- 高血压风险 (0-1)
     obesity_risk FLOAT,           -- 肥胖风险 (0-1)
     input_data JSONB,             -- 预测输入数据快照
+    prediction_detail JSONB,      -- AI 结构化输出（summary、各病 factors 等）
     prediction_date DATE,         -- 预测日期
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -160,6 +166,11 @@ INSERT INTO users (
     height,
     weight,
     family_history,
+    pregnancy,
+    medications,
+    allergies,
+    health_status,
+    blood_type,
     role
 ) VALUES (
     'zhangsan',
@@ -170,6 +181,11 @@ INSERT INTO users (
     175,
     72,
     '父亲有高血压史，母亲有2型糖尿病史',
+    FALSE,
+    ARRAY['维生素D补充剂'],
+    ARRAY['青霉素'],
+    'stable',
+    'O+',
     'user'
 ) ON CONFLICT (username) DO UPDATE
 SET
@@ -180,6 +196,11 @@ SET
     height = EXCLUDED.height,
     weight = EXCLUDED.weight,
     family_history = EXCLUDED.family_history,
+    pregnancy = EXCLUDED.pregnancy,
+    medications = EXCLUDED.medications,
+    allergies = EXCLUDED.allergies,
+    health_status = EXCLUDED.health_status,
+    blood_type = EXCLUDED.blood_type,
     role = EXCLUDED.role,
     updated_at = CURRENT_TIMESTAMP;
 

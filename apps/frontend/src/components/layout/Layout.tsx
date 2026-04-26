@@ -12,6 +12,7 @@ import {
   X,
   Heart,
   LogOut,
+  UserRoundCog,
 } from 'lucide-react';
 
 interface LayoutProps {
@@ -25,6 +26,7 @@ const navItems = [
   { path: '/symptom', label: '症状分析', icon: Stethoscope },
   { path: '/prediction', label: '疾病预测', icon: Brain },
   { path: '/simulation', label: '健康模拟', icon: FlaskConical },
+  { path: '/medical-profile', label: '医疗信息', icon: UserRoundCog },
   { path: '/chat', label: 'AI助手', icon: MessageCircle },
 ];
 

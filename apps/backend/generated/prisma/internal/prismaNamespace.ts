@@ -987,6 +987,7 @@ export const Disease_predictionsScalarFieldEnum = {
   hypertension_risk: 'hypertension_risk',
   obesity_risk: 'obesity_risk',
   input_data: 'input_data',
+  prediction_detail: 'prediction_detail',
   prediction_date: 'prediction_date',
   created_at: 'created_at'
 } as const
@@ -1068,6 +1069,11 @@ export const UsersScalarFieldEnum = {
   height: 'height',
   weight: 'weight',
   family_history: 'family_history',
+  pregnancy: 'pregnancy',
+  medications: 'medications',
+  allergies: 'allergies',
+  health_status: 'health_status',
+  blood_type: 'blood_type',
   role: 'role',
   created_at: 'created_at',
   updated_at: 'updated_at'
@@ -1211,6 +1217,13 @@ export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'In
  * Reference to a field of type 'Int[]'
  */
 export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 /**

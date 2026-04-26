@@ -1,11 +1,11 @@
-import { Injectable } from '@nestjs/common';
 import {
-  S3Client,
-  PutObjectCommand,
-  GetObjectCommand,
   DeleteObjectCommand,
+  GetObjectCommand,
+  PutObjectCommand,
+  S3Client,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class SeaweedfsService {
@@ -45,7 +45,7 @@ export class SeaweedfsService {
     );
 
     return {
-      url: `${this.filerUrl}/${this.bucket}/${key}`,
+      url: `${this.filerUrl}/buckets/${this.bucket}/${key}`,
       key,
     };
   }
@@ -81,6 +81,6 @@ export class SeaweedfsService {
   }
 
   getFilerUrl(): string {
-    return `${this.filerUrl}/${this.bucket}`;
+    return `${this.filerUrl}/buckets/${this.bucket}`;
   }
 }

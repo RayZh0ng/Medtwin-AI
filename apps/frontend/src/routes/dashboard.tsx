@@ -3,7 +3,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { Layout } from '@/components/layout';
 import { Card, CardHeader, CardContent, CardTitle, Badge, Button, Loading } from '@/components/ui';
 import { cn } from '@/lib/utils';
-import { Activity, Heart, Droplets, Flame, Moon, TrendingUp, TrendingDown, ArrowRight, Brain, FlaskConical, Stethoscope, AlertTriangle, Stethoscope as StethoscopeIcon, Sparkles, ListChecks } from 'lucide-react';
+import { Activity, Heart, Droplets, Flame, Moon, TrendingUp, TrendingDown, ArrowRight, Brain, FlaskConical, Stethoscope, AlertTriangle, Stethoscope as StethoscopeIcon, Sparkles, ListChecks, UserRoundCog } from 'lucide-react';
 import { Line, Pie } from '@antv/g2plot';
 import { healthRecordsApi, healthTrendsApi, diseasePredictionsApi, symptomAnalysisApi, medicalReportsApi } from '@/lib/api';
 import type { HealthRecord, HealthStatistics, DiseasePrediction, SymptomAnalysis, HealthTrendResponse } from '@/types';
@@ -12,6 +12,7 @@ const quickActions = [
   { label: '症状分析', icon: Stethoscope, path: '/symptom', color: 'bg-blue-500' },
   { label: '疾病预测', icon: Brain, path: '/prediction', color: 'bg-purple-500' },
   { label: '健康模拟', icon: FlaskConical, path: '/simulation', color: 'bg-emerald-500' },
+  { label: '医疗信息', icon: UserRoundCog, path: '/medical-profile', color: 'bg-cyan-500' },
 ];
 
 export const DashboardPage = () => {
@@ -289,7 +290,7 @@ export const DashboardPage = () => {
         <Card>
           <CardHeader><CardTitle>快捷操作</CardTitle></CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
               {quickActions.map((action) => {
                 const Icon = action.icon;
                 return (

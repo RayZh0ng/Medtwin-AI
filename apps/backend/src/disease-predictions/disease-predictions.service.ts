@@ -1,4 +1,5 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AIService } from '../ai/ai.service';
 import { AiPromptsService } from '../ai-prompts/ai-prompts.service';
@@ -9,6 +10,13 @@ const MEDICAL_REPORTS_LIMIT = 5;
 const SYMPTOM_ANALYSIS_LIMIT = 10;
 const PREVIOUS_PREDICTIONS_LIMIT = 3;
 const PARSED_DATA_MAX_CHARS = 6000;
+
+/** 列表与 latest 共用：先按预测日期，同日再按创建时间、主键，避免并列时误取最早插入行 */
+const diseasePredictionOrderByNewestFirst = [
+  { prediction_date: { sort: 'desc' as const, nulls: 'last' as const } },
+  { created_at: 'desc' as const },
+  { id: 'desc' as const },
+] as const;
 
 const DISEASE_PREDICTION_SCHEMA = {
   type: 'object',
@@ -73,6 +81,36 @@ function probabilityToStoredPercent(probability: number | undefined): number | u
   return probability;
 }
 
+const RISK_DETAIL_KEYS = [
+  'diabetes_risk',
+  'heart_disease_risk',
+  'hypertension_risk',
+  'obesity_risk',
+] as const;
+
+/** 仅保留 schema 内字段，限制 factors 条数，避免冗余过大 */
+function normalizeAiPredictionDetail(raw: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const key of RISK_DETAIL_KEYS) {
+    const v = raw[key];
+    if (!v || typeof v !== 'object' || Array.isArray(v)) continue;
+    const o = v as Record<string, unknown>;
+    const block: Record<string, unknown> = {};
+    if (typeof o.probability === 'number' && !Number.isNaN(o.probability)) {
+      block.probability = o.probability;
+    }
+    if (typeof o.level === 'string') block.level = o.level;
+    if (Array.isArray(o.factors)) {
+      block.factors = o.factors.filter((f): f is string => typeof f === 'string').slice(0, 24);
+    }
+    if (Object.keys(block).length > 0) out[key] = block;
+  }
+  if (typeof raw.summary === 'string' && raw.summary.trim()) {
+    out.summary = raw.summary.trim();
+  }
+  return out;
+}
+
 @Injectable()
 export class DiseasePredictionsService {
   private readonly logger = new Logger(DiseasePredictionsService.name);
@@ -94,6 +132,11 @@ export class DiseasePredictionsService {
         height: true,
         weight: true,
         family_history: true,
+        pregnancy: true,
+        medications: true,
+        allergies: true,
+        health_status: true,
+        blood_type: true,
       },
     });
 
@@ -140,7 +183,7 @@ export class DiseasePredictionsService {
       }),
       this.prisma.disease_predictions.findMany({
         where: { user_id: uid },
-        orderBy: { prediction_date: 'desc' },
+        orderBy: [...diseasePredictionOrderByNewestFirst],
         take: PREVIOUS_PREDICTIONS_LIMIT,
         select: {
           prediction_date: true,
@@ -160,6 +203,11 @@ export class DiseasePredictionsService {
             height_cm: user.height,
             weight_kg: user.weight,
             family_history: user.family_history,
+            pregnancy: user.pregnancy,
+            medications: user.medications,
+            allergies: user.allergies,
+            health_status: user.health_status,
+            blood_type: user.blood_type,
           }
         : {},
       recent_health_records: healthRecords.map((r) => ({
@@ -210,6 +258,7 @@ export class DiseasePredictionsService {
         : {};
     const inputForAi: Record<string, unknown> = { ...aggregated, ...clientOverride };
 
+    let predictionDetail: Record<string, unknown> | null = null;
     try {
       const result = await this.aiService.analyze<{
         diabetes_risk: { probability: number; level: string; factors: string[] };
@@ -223,6 +272,8 @@ export class DiseasePredictionsService {
         schema: DISEASE_PREDICTION_SCHEMA,
       });
       const aiResult = result as Record<string, unknown>;
+      predictionDetail = normalizeAiPredictionDetail(aiResult);
+      if (Object.keys(predictionDetail).length === 0) predictionDetail = null;
       diabetesRisk =
         probabilityToStoredPercent(
           (aiResult.diabetes_risk as { probability?: number })?.probability
@@ -251,6 +302,10 @@ export class DiseasePredictionsService {
         hypertension_risk: hypertensionRisk,
         obesity_risk: obesityRisk,
         input_data: inputForAi as object,
+        prediction_detail:
+          predictionDetail === null
+            ? null
+            : (JSON.parse(JSON.stringify(predictionDetail)) as Prisma.InputJsonValue),
         prediction_date: dto.prediction_date ? new Date(dto.prediction_date) : new Date(),
       },
     });
@@ -259,7 +314,7 @@ export class DiseasePredictionsService {
   async findAllByUser(userId: number, limit = 30, offset = 0) {
     return this.prisma.disease_predictions.findMany({
       where: { user_id: BigInt(userId) },
-      orderBy: { prediction_date: 'desc' },
+      orderBy: [...diseasePredictionOrderByNewestFirst],
       take: limit,
       skip: offset,
     });
@@ -278,7 +333,7 @@ export class DiseasePredictionsService {
   async findLatest(userId: number) {
     const prediction = await this.prisma.disease_predictions.findFirst({
       where: { user_id: BigInt(userId) },
-      orderBy: { prediction_date: 'desc' },
+      orderBy: [...diseasePredictionOrderByNewestFirst],
     });
     if (!prediction) {
       throw new NotFoundException('暂无疾病预测记录');

@@ -74,6 +74,7 @@ export type Disease_predictionsCountAggregateOutputType = {
   hypertension_risk: number
   obesity_risk: number
   input_data: number
+  prediction_detail: number
   prediction_date: number
   created_at: number
   _all: number
@@ -128,6 +129,7 @@ export type Disease_predictionsCountAggregateInputType = {
   hypertension_risk?: true
   obesity_risk?: true
   input_data?: true
+  prediction_detail?: true
   prediction_date?: true
   created_at?: true
   _all?: true
@@ -227,6 +229,7 @@ export type Disease_predictionsGroupByOutputType = {
   hypertension_risk: number | null
   obesity_risk: number | null
   input_data: runtime.JsonValue | null
+  prediction_detail: runtime.JsonValue | null
   prediction_date: Date | null
   created_at: Date | null
   _count: Disease_predictionsCountAggregateOutputType | null
@@ -262,6 +265,7 @@ export type disease_predictionsWhereInput = {
   hypertension_risk?: Prisma.FloatNullableFilter<"disease_predictions"> | number | null
   obesity_risk?: Prisma.FloatNullableFilter<"disease_predictions"> | number | null
   input_data?: Prisma.JsonNullableFilter<"disease_predictions">
+  prediction_detail?: Prisma.JsonNullableFilter<"disease_predictions">
   prediction_date?: Prisma.DateTimeNullableFilter<"disease_predictions"> | Date | string | null
   created_at?: Prisma.DateTimeNullableFilter<"disease_predictions"> | Date | string | null
   users?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
@@ -275,6 +279,7 @@ export type disease_predictionsOrderByWithRelationInput = {
   hypertension_risk?: Prisma.SortOrderInput | Prisma.SortOrder
   obesity_risk?: Prisma.SortOrderInput | Prisma.SortOrder
   input_data?: Prisma.SortOrderInput | Prisma.SortOrder
+  prediction_detail?: Prisma.SortOrderInput | Prisma.SortOrder
   prediction_date?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrderInput | Prisma.SortOrder
   users?: Prisma.usersOrderByWithRelationInput
@@ -291,6 +296,7 @@ export type disease_predictionsWhereUniqueInput = Prisma.AtLeast<{
   hypertension_risk?: Prisma.FloatNullableFilter<"disease_predictions"> | number | null
   obesity_risk?: Prisma.FloatNullableFilter<"disease_predictions"> | number | null
   input_data?: Prisma.JsonNullableFilter<"disease_predictions">
+  prediction_detail?: Prisma.JsonNullableFilter<"disease_predictions">
   prediction_date?: Prisma.DateTimeNullableFilter<"disease_predictions"> | Date | string | null
   created_at?: Prisma.DateTimeNullableFilter<"disease_predictions"> | Date | string | null
   users?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
@@ -304,6 +310,7 @@ export type disease_predictionsOrderByWithAggregationInput = {
   hypertension_risk?: Prisma.SortOrderInput | Prisma.SortOrder
   obesity_risk?: Prisma.SortOrderInput | Prisma.SortOrder
   input_data?: Prisma.SortOrderInput | Prisma.SortOrder
+  prediction_detail?: Prisma.SortOrderInput | Prisma.SortOrder
   prediction_date?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.disease_predictionsCountOrderByAggregateInput
@@ -324,6 +331,7 @@ export type disease_predictionsScalarWhereWithAggregatesInput = {
   hypertension_risk?: Prisma.FloatNullableWithAggregatesFilter<"disease_predictions"> | number | null
   obesity_risk?: Prisma.FloatNullableWithAggregatesFilter<"disease_predictions"> | number | null
   input_data?: Prisma.JsonNullableWithAggregatesFilter<"disease_predictions">
+  prediction_detail?: Prisma.JsonNullableWithAggregatesFilter<"disease_predictions">
   prediction_date?: Prisma.DateTimeNullableWithAggregatesFilter<"disease_predictions"> | Date | string | null
   created_at?: Prisma.DateTimeNullableWithAggregatesFilter<"disease_predictions"> | Date | string | null
 }
@@ -335,6 +343,7 @@ export type disease_predictionsCreateInput = {
   hypertension_risk?: number | null
   obesity_risk?: number | null
   input_data?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  prediction_detail?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prediction_date?: Date | string | null
   created_at?: Date | string | null
   users: Prisma.usersCreateNestedOneWithoutDisease_predictionsInput
@@ -348,6 +357,7 @@ export type disease_predictionsUncheckedCreateInput = {
   hypertension_risk?: number | null
   obesity_risk?: number | null
   input_data?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  prediction_detail?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prediction_date?: Date | string | null
   created_at?: Date | string | null
 }
@@ -359,6 +369,7 @@ export type disease_predictionsUpdateInput = {
   hypertension_risk?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   obesity_risk?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   input_data?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  prediction_detail?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prediction_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   users?: Prisma.usersUpdateOneRequiredWithoutDisease_predictionsNestedInput
@@ -372,6 +383,7 @@ export type disease_predictionsUncheckedUpdateInput = {
   hypertension_risk?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   obesity_risk?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   input_data?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  prediction_detail?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prediction_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -384,6 +396,7 @@ export type disease_predictionsCreateManyInput = {
   hypertension_risk?: number | null
   obesity_risk?: number | null
   input_data?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  prediction_detail?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prediction_date?: Date | string | null
   created_at?: Date | string | null
 }
@@ -395,6 +408,7 @@ export type disease_predictionsUpdateManyMutationInput = {
   hypertension_risk?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   obesity_risk?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   input_data?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  prediction_detail?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prediction_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -407,6 +421,7 @@ export type disease_predictionsUncheckedUpdateManyInput = {
   hypertension_risk?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   obesity_risk?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   input_data?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  prediction_detail?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prediction_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -419,6 +434,7 @@ export type disease_predictionsCountOrderByAggregateInput = {
   hypertension_risk?: Prisma.SortOrder
   obesity_risk?: Prisma.SortOrder
   input_data?: Prisma.SortOrder
+  prediction_detail?: Prisma.SortOrder
   prediction_date?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
@@ -530,6 +546,7 @@ export type disease_predictionsCreateWithoutUsersInput = {
   hypertension_risk?: number | null
   obesity_risk?: number | null
   input_data?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  prediction_detail?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prediction_date?: Date | string | null
   created_at?: Date | string | null
 }
@@ -541,6 +558,7 @@ export type disease_predictionsUncheckedCreateWithoutUsersInput = {
   hypertension_risk?: number | null
   obesity_risk?: number | null
   input_data?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  prediction_detail?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prediction_date?: Date | string | null
   created_at?: Date | string | null
 }
@@ -582,6 +600,7 @@ export type disease_predictionsScalarWhereInput = {
   hypertension_risk?: Prisma.FloatNullableFilter<"disease_predictions"> | number | null
   obesity_risk?: Prisma.FloatNullableFilter<"disease_predictions"> | number | null
   input_data?: Prisma.JsonNullableFilter<"disease_predictions">
+  prediction_detail?: Prisma.JsonNullableFilter<"disease_predictions">
   prediction_date?: Prisma.DateTimeNullableFilter<"disease_predictions"> | Date | string | null
   created_at?: Prisma.DateTimeNullableFilter<"disease_predictions"> | Date | string | null
 }
@@ -593,6 +612,7 @@ export type disease_predictionsCreateManyUsersInput = {
   hypertension_risk?: number | null
   obesity_risk?: number | null
   input_data?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  prediction_detail?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prediction_date?: Date | string | null
   created_at?: Date | string | null
 }
@@ -604,6 +624,7 @@ export type disease_predictionsUpdateWithoutUsersInput = {
   hypertension_risk?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   obesity_risk?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   input_data?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  prediction_detail?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prediction_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -615,6 +636,7 @@ export type disease_predictionsUncheckedUpdateWithoutUsersInput = {
   hypertension_risk?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   obesity_risk?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   input_data?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  prediction_detail?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prediction_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -626,6 +648,7 @@ export type disease_predictionsUncheckedUpdateManyWithoutUsersInput = {
   hypertension_risk?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   obesity_risk?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   input_data?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  prediction_detail?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   prediction_date?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -640,6 +663,7 @@ export type disease_predictionsSelect<ExtArgs extends runtime.Types.Extensions.I
   hypertension_risk?: boolean
   obesity_risk?: boolean
   input_data?: boolean
+  prediction_detail?: boolean
   prediction_date?: boolean
   created_at?: boolean
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
@@ -653,6 +677,7 @@ export type disease_predictionsSelectCreateManyAndReturn<ExtArgs extends runtime
   hypertension_risk?: boolean
   obesity_risk?: boolean
   input_data?: boolean
+  prediction_detail?: boolean
   prediction_date?: boolean
   created_at?: boolean
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
@@ -666,6 +691,7 @@ export type disease_predictionsSelectUpdateManyAndReturn<ExtArgs extends runtime
   hypertension_risk?: boolean
   obesity_risk?: boolean
   input_data?: boolean
+  prediction_detail?: boolean
   prediction_date?: boolean
   created_at?: boolean
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
@@ -679,11 +705,12 @@ export type disease_predictionsSelectScalar = {
   hypertension_risk?: boolean
   obesity_risk?: boolean
   input_data?: boolean
+  prediction_detail?: boolean
   prediction_date?: boolean
   created_at?: boolean
 }
 
-export type disease_predictionsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "user_id" | "diabetes_risk" | "heart_disease_risk" | "hypertension_risk" | "obesity_risk" | "input_data" | "prediction_date" | "created_at", ExtArgs["result"]["disease_predictions"]>
+export type disease_predictionsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "user_id" | "diabetes_risk" | "heart_disease_risk" | "hypertension_risk" | "obesity_risk" | "input_data" | "prediction_detail" | "prediction_date" | "created_at", ExtArgs["result"]["disease_predictions"]>
 export type disease_predictionsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
 }
@@ -707,6 +734,7 @@ export type $disease_predictionsPayload<ExtArgs extends runtime.Types.Extensions
     hypertension_risk: number | null
     obesity_risk: number | null
     input_data: runtime.JsonValue | null
+    prediction_detail: runtime.JsonValue | null
     prediction_date: Date | null
     created_at: Date | null
   }, ExtArgs["result"]["disease_predictions"]>
@@ -1140,6 +1168,7 @@ export interface disease_predictionsFieldRefs {
   readonly hypertension_risk: Prisma.FieldRef<"disease_predictions", 'Float'>
   readonly obesity_risk: Prisma.FieldRef<"disease_predictions", 'Float'>
   readonly input_data: Prisma.FieldRef<"disease_predictions", 'Json'>
+  readonly prediction_detail: Prisma.FieldRef<"disease_predictions", 'Json'>
   readonly prediction_date: Prisma.FieldRef<"disease_predictions", 'DateTime'>
   readonly created_at: Prisma.FieldRef<"disease_predictions", 'DateTime'>
 }

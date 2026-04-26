@@ -8,8 +8,27 @@ export interface User {
   height?: number;
   weight?: number;
   family_history?: string;
+  pregnancy?: boolean | null;
+  medications?: string[];
+  allergies?: string[];
+  health_status?: string;
+  blood_type?: 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-' | 'O+' | 'O-';
   created_at: string;
   updated_at?: string;
+}
+
+export interface MedicalProfilePayload {
+  username?: string;
+  age?: number;
+  gender?: 'male' | 'female' | 'other';
+  height?: number;
+  weight?: number;
+  family_history?: string;
+  pregnancy?: boolean;
+  medications?: string[];
+  allergies?: string[];
+  health_status?: string;
+  blood_type?: 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-' | 'O+' | 'O-';
 }
 
 export interface AuthResponse {
@@ -112,6 +131,47 @@ export interface SymptomAnalysis {
   created_at: string;
 }
 
+/** GET /symptom-analysis/detail/:id */
+export interface SymptomAnalysisPossibleCondition {
+  name: string;
+  probability: number;
+  description?: string;
+}
+
+export interface SymptomAnalysisDetail {
+  id: number;
+  created_at: string;
+  symptom: {
+    text?: string | null;
+    duration?: string | null;
+    pain_level?: number | null;
+    image_url?: string | null;
+  };
+  suggestions_text?: string | null;
+  analysis: {
+    risk_level?: string | null;
+    possible_conditions?: SymptomAnalysisPossibleCondition[];
+    suggestions_list?: string[];
+    recommended_actions?: string[];
+    raw?: Record<string, unknown>;
+  };
+}
+
+/** 与后端 `prediction_detail` JSON 一致，字段均可选以兼容旧数据 */
+export interface DiseasePredictionRiskDetail {
+  probability?: number;
+  level?: string;
+  factors?: string[];
+}
+
+export interface DiseasePredictionDetail {
+  summary?: string;
+  diabetes_risk?: DiseasePredictionRiskDetail;
+  heart_disease_risk?: DiseasePredictionRiskDetail;
+  hypertension_risk?: DiseasePredictionRiskDetail;
+  obesity_risk?: DiseasePredictionRiskDetail;
+}
+
 export interface DiseasePrediction {
   id: number;
   user_id: number;
@@ -120,6 +180,7 @@ export interface DiseasePrediction {
   hypertension_risk: number;
   obesity_risk: number;
   input_data?: Record<string, unknown>;
+  prediction_detail?: DiseasePredictionDetail | null;
   prediction_date?: string;
   created_at: string;
 }

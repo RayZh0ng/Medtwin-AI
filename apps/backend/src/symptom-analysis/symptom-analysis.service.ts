@@ -5,6 +5,22 @@ import { loadFileBuffer, mediaTypeForUploadedFileUrl } from '../common/storage-f
 import { PrismaService } from '../prisma/prisma.service';
 import { SeaweedfsService } from '../upload/seaweedfs.service';
 import { CreateSymptomAnalysisDto, UpdateSymptomAnalysisDto } from './dto/symptom-analysis.dto';
+import type {
+  PossibleConditionItemDto,
+  SymptomAnalysisDetailResponseDto,
+} from './dto/symptom-analysis-detail.dto';
+
+type SymptomAnalysisRow = {
+  id: bigint;
+  symptom_text: string;
+  image_url: string | null;
+  duration: string | null;
+  pain_level: number | null;
+  ai_result: unknown;
+  risk_level: string | null;
+  suggestions: string | null;
+  created_at: Date | null;
+};
 
 const SYMPTOM_ANALYSIS_SCHEMA = {
   type: 'object',
@@ -140,6 +156,62 @@ export class SymptomAnalysisService {
       throw new NotFoundException('症状分析不存在');
     }
     return analysis;
+  }
+
+  async findDetail(id: number, userId: number): Promise<SymptomAnalysisDetailResponseDto> {
+    const row = await this.findOne(id, userId);
+    return this.mapToDetailPayload(row as SymptomAnalysisRow);
+  }
+
+  private mapToDetailPayload(row: SymptomAnalysisRow): SymptomAnalysisDetailResponseDto {
+    const ai = row.ai_result && typeof row.ai_result === 'object' && !Array.isArray(row.ai_result)
+      ? (row.ai_result as Record<string, unknown>)
+      : {};
+
+    const rawList = (ai.possible_conditions ?? ai.possible_diseases) as unknown;
+    const possible_conditions: PossibleConditionItemDto[] = [];
+    if (Array.isArray(rawList)) {
+      for (const item of rawList) {
+        if (!item || typeof item !== 'object') continue;
+        const o = item as Record<string, unknown>;
+        const name = o.name != null ? String(o.name) : '';
+        if (!name) continue;
+        const probability = typeof o.probability === 'number' ? o.probability : Number(o.probability) || 0;
+        const description = o.description != null ? String(o.description) : undefined;
+        possible_conditions.push({ name, probability, ...(description ? { description } : {}) });
+      }
+    }
+
+    let suggestions_list: string[] = [];
+    if (Array.isArray(ai.suggestions)) {
+      suggestions_list = (ai.suggestions as unknown[]).map((s) => String(s)).filter(Boolean);
+    } else if (typeof ai.suggestions === 'string' && ai.suggestions.trim()) {
+      suggestions_list = [ai.suggestions];
+    }
+
+    let recommended_actions: string[] = [];
+    if (Array.isArray(ai.recommended_actions)) {
+      recommended_actions = (ai.recommended_actions as unknown[]).map((s) => String(s)).filter(Boolean);
+    }
+
+    return {
+      id: Number(row.id),
+      created_at: row.created_at,
+      symptom: {
+        text: row.symptom_text,
+        duration: row.duration,
+        pain_level: row.pain_level,
+        image_url: row.image_url,
+      },
+      suggestions_text: row.suggestions,
+      analysis: {
+        risk_level: row.risk_level ?? (typeof ai.risk_level === 'string' ? ai.risk_level : null),
+        possible_conditions,
+        suggestions_list,
+        recommended_actions,
+        raw: ai as Record<string, unknown>,
+      },
+    };
   }
 
   async update(id: number, userId: number, dto: UpdateSymptomAnalysisDto) {

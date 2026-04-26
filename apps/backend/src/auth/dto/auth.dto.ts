@@ -1,5 +1,19 @@
-import { IsEmail, IsNotEmpty, IsOptional, IsString, IsNumber, MinLength, MaxLength, IsEnum } from 'class-validator';
+import {
+  IsArray,
+  IsBoolean,
+  IsEmail,
+  IsEnum,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+const GENDERS = ['male', 'female', 'other'] as const;
+const BLOOD_TYPES = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as const;
 
 export class RegisterDto {
   @ApiProperty({ description: '用户名', example: 'zhangsan' })
@@ -26,9 +40,9 @@ export class RegisterDto {
   @IsNumber()
   age?: number;
 
-  @ApiPropertyOptional({ description: '性别', enum: ['male', 'female', 'other'] })
+  @ApiPropertyOptional({ description: '性别', enum: GENDERS })
   @IsOptional()
-  @IsEnum(['male', 'female', 'other'])
+  @IsEnum(GENDERS)
   gender?: string;
 
   @ApiPropertyOptional({ description: '身高 (cm)' })
@@ -45,6 +59,34 @@ export class RegisterDto {
   @IsOptional()
   @IsString()
   family_history?: string;
+
+  @ApiPropertyOptional({ description: '是否怀孕（可空表示未知/不适用）' })
+  @IsOptional()
+  @IsBoolean()
+  pregnancy?: boolean;
+
+  @ApiPropertyOptional({ description: '用药信息', type: [String] })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  medications?: string[];
+
+  @ApiPropertyOptional({ description: '过敏信息', type: [String] })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  allergies?: string[];
+
+  @ApiPropertyOptional({ description: '健康状况（最长300字）' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(300, { message: '健康状况最多300个字符' })
+  health_status?: string;
+
+  @ApiPropertyOptional({ description: '血型', enum: BLOOD_TYPES })
+  @IsOptional()
+  @IsEnum(BLOOD_TYPES)
+  blood_type?: string;
 }
 
 export class LoginDto {
@@ -72,9 +114,9 @@ export class UpdateProfileDto {
   @IsNumber()
   age?: number;
 
-  @ApiPropertyOptional({ description: '性别', enum: ['male', 'female', 'other'] })
+  @ApiPropertyOptional({ description: '性别', enum: GENDERS })
   @IsOptional()
-  @IsEnum(['male', 'female', 'other'])
+  @IsEnum(GENDERS)
   gender?: string;
 
   @ApiPropertyOptional({ description: '身高 (cm)' })
@@ -91,6 +133,34 @@ export class UpdateProfileDto {
   @IsOptional()
   @IsString()
   family_history?: string;
+
+  @ApiPropertyOptional({ description: '是否怀孕（可空表示未知/不适用）' })
+  @IsOptional()
+  @IsBoolean()
+  pregnancy?: boolean;
+
+  @ApiPropertyOptional({ description: '用药信息', type: [String] })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  medications?: string[];
+
+  @ApiPropertyOptional({ description: '过敏信息', type: [String] })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  allergies?: string[];
+
+  @ApiPropertyOptional({ description: '健康状况（最长300字）' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(300, { message: '健康状况最多300个字符' })
+  health_status?: string;
+
+  @ApiPropertyOptional({ description: '血型', enum: BLOOD_TYPES })
+  @IsOptional()
+  @IsEnum(BLOOD_TYPES)
+  blood_type?: string;
 }
 
 export class ChangePasswordDto {

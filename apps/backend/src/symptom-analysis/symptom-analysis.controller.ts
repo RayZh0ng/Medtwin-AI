@@ -11,9 +11,10 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { CurrentUser, CurrentUserPayload } from '../auth/decorators/current-user.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { SymptomAnalysisDetailResponseDto } from './dto/symptom-analysis-detail.dto';
 import { CreateSymptomAnalysisDto, UpdateSymptomAnalysisDto } from './dto/symptom-analysis.dto';
 import { SymptomAnalysisService } from './symptom-analysis.service';
 
@@ -49,6 +50,14 @@ export class SymptomAnalysisController {
   @ApiResponse({ status: 200, description: '返回指定风险等级的分析' })
   async findByRiskLevel(@CurrentUser() user: CurrentUserPayload, @Param('level') level: string) {
     return this.symptomAnalysisService.findByRiskLevel(user.userId, level);
+  }
+
+  @Get('detail/:id')
+  @ApiOperation({ summary: '获取症状分析结构化详情（症状 + 分析结果）' })
+  @ApiOkResponse({ type: SymptomAnalysisDetailResponseDto, description: '结构化详情' })
+  @ApiResponse({ status: 404, description: '分析不存在' })
+  async findDetail(@CurrentUser() user: CurrentUserPayload, @Param('id', ParseIntPipe) id: number) {
+    return this.symptomAnalysisService.findDetail(id, user.userId);
   }
 
   @Get(':id')

@@ -36,10 +36,15 @@ export class AuthService {
         height: dto.height,
         weight: dto.weight,
         family_history: dto.family_history,
+        pregnancy: dto.pregnancy,
+        medications: dto.medications,
+        allergies: dto.allergies,
+        health_status: dto.health_status,
+        blood_type: dto.blood_type,
       },
     });
 
-    const token = this.generateToken(Number(user.id), user.username, user.role);
+    const token = this.generateToken(user.id, user.username, user.role);
     return {
       user: this.sanitizeUser(user),
       token,
@@ -62,7 +67,7 @@ export class AuthService {
       throw new UnauthorizedException('用户名或密码错误');
     }
 
-    const token = this.generateToken(Number(user.id), user.username, user.role);
+    const token = this.generateToken(user.id, user.username, user.role);
     return {
       user: this.sanitizeUser(user),
       token,
@@ -87,6 +92,11 @@ export class AuthService {
         height: dto.height,
         weight: dto.weight,
         family_history: dto.family_history,
+        pregnancy: dto.pregnancy,
+        medications: dto.medications,
+        allergies: dto.allergies,
+        health_status: dto.health_status,
+        blood_type: dto.blood_type,
       },
     });
     return this.sanitizeUser(user);

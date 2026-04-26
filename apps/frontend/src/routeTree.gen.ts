@@ -13,6 +13,7 @@ import { Route as SymptomRouteImport } from './routes/symptom'
 import { Route as SimulationRouteImport } from './routes/simulation'
 import { Route as ReportRouteImport } from './routes/report'
 import { Route as PredictionRouteImport } from './routes/prediction'
+import { Route as MedicalProfileRouteImport } from './routes/medical-profile'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as HealthRouteImport } from './routes/health'
 import { Route as DashboardRouteImport } from './routes/dashboard'
@@ -37,6 +38,11 @@ const ReportRoute = ReportRouteImport.update({
 const PredictionRoute = PredictionRouteImport.update({
   id: '/prediction',
   path: '/prediction',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MedicalProfileRoute = MedicalProfileRouteImport.update({
+  id: '/medical-profile',
+  path: '/medical-profile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -71,6 +77,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/health': typeof HealthRoute
   '/login': typeof LoginRoute
+  '/medical-profile': typeof MedicalProfileRoute
   '/prediction': typeof PredictionRoute
   '/report': typeof ReportRoute
   '/simulation': typeof SimulationRoute
@@ -82,6 +89,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/health': typeof HealthRoute
   '/login': typeof LoginRoute
+  '/medical-profile': typeof MedicalProfileRoute
   '/prediction': typeof PredictionRoute
   '/report': typeof ReportRoute
   '/simulation': typeof SimulationRoute
@@ -94,6 +102,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/health': typeof HealthRoute
   '/login': typeof LoginRoute
+  '/medical-profile': typeof MedicalProfileRoute
   '/prediction': typeof PredictionRoute
   '/report': typeof ReportRoute
   '/simulation': typeof SimulationRoute
@@ -107,6 +116,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/health'
     | '/login'
+    | '/medical-profile'
     | '/prediction'
     | '/report'
     | '/simulation'
@@ -118,6 +128,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/health'
     | '/login'
+    | '/medical-profile'
     | '/prediction'
     | '/report'
     | '/simulation'
@@ -129,6 +140,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/health'
     | '/login'
+    | '/medical-profile'
     | '/prediction'
     | '/report'
     | '/simulation'
@@ -141,6 +153,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   HealthRoute: typeof HealthRoute
   LoginRoute: typeof LoginRoute
+  MedicalProfileRoute: typeof MedicalProfileRoute
   PredictionRoute: typeof PredictionRoute
   ReportRoute: typeof ReportRoute
   SimulationRoute: typeof SimulationRoute
@@ -175,6 +188,13 @@ declare module '@tanstack/react-router' {
       path: '/prediction'
       fullPath: '/prediction'
       preLoaderRoute: typeof PredictionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/medical-profile': {
+      id: '/medical-profile'
+      path: '/medical-profile'
+      fullPath: '/medical-profile'
+      preLoaderRoute: typeof MedicalProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -221,6 +241,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   HealthRoute: HealthRoute,
   LoginRoute: LoginRoute,
+  MedicalProfileRoute: MedicalProfileRoute,
   PredictionRoute: PredictionRoute,
   ReportRoute: ReportRoute,
   SimulationRoute: SimulationRoute,

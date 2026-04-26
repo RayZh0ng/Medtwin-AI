@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma } from '../../generated/prisma/client';
 import { AiPromptsService } from '../ai-prompts/ai-prompts.service';
 import { AIService } from '../ai/ai.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -113,7 +114,10 @@ export class ChatHistoryService {
         user_id: BigInt(userId),
         question: dto.question ?? '',
         answer: dto.answer ?? '',
-        metadata: dto.metadata,
+        metadata:
+          dto.metadata === undefined || dto.metadata === null
+            ? undefined
+            : (JSON.parse(JSON.stringify(dto.metadata)) as Prisma.InputJsonValue),
       },
     });
     return {
