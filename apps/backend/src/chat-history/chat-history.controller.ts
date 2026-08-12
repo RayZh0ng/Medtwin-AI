@@ -44,10 +44,7 @@ export class ChatHistoryController {
   @ApiQuery({ name: 'limit', required: false, description: '返回数量限制', example: 20 })
   @ApiQuery({ name: 'offset', required: false, description: '偏移量', example: 0 })
   @ApiResponse({ status: 200, description: '返回聊天记录列表' })
-  async findAll(
-    @CurrentUser() user: CurrentUserPayload,
-    @Query() query: QueryChatHistoryDto,
-  ) {
+  async findAll(@CurrentUser() user: CurrentUserPayload, @Query() query: QueryChatHistoryDto) {
     return this.chatHistoryService.findAll(user.userId, query);
   }
 
@@ -55,10 +52,7 @@ export class ChatHistoryController {
   @ApiOperation({ summary: '获取单条聊天记录' })
   @ApiResponse({ status: 200, description: '返回聊天记录详情' })
   @ApiResponse({ status: 404, description: '记录不存在' })
-  async findOne(
-    @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
-  ) {
+  async findOne(@CurrentUser() user: CurrentUserPayload, @Param('id', ParseIntPipe) id: number) {
     return this.chatHistoryService.findOne(id, user.userId);
   }
 
@@ -66,10 +60,7 @@ export class ChatHistoryController {
   @ApiOperation({ summary: '删除单条聊天记录' })
   @ApiResponse({ status: 200, description: '删除成功' })
   @ApiResponse({ status: 404, description: '记录不存在' })
-  async delete(
-    @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
-  ) {
+  async delete(@CurrentUser() user: CurrentUserPayload, @Param('id', ParseIntPipe) id: number) {
     return this.chatHistoryService.delete(id, user.userId);
   }
 

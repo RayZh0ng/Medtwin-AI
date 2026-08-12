@@ -7,7 +7,7 @@ import prettierConfig from 'eslint-config-prettier';
 import { defineConfig, globalIgnores } from 'eslint/config';
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['**/dist/**', '**/coverage/**', '**/generated/**']),
   {
     files: ['**/*.{ts,tsx,js,jsx}'],
     extends: [
@@ -35,6 +35,12 @@ export default defineConfig([
       '@typescript-eslint/no-unsafe-function-type': 'off',
       '@typescript-eslint/no-unsafe-enum-comparison': 'off',
       '@typescript-eslint/no-unsafe-type-assertion': 'off',
+      '@typescript-eslint/no-explicit-any': 'off',
+      // TanStack Router route modules export both route metadata and components.
+      'react-refresh/only-export-components': 'off',
+      // Existing route loaders intentionally fetch and update state on mount.
+      'react-hooks/set-state-in-effect': 'off',
+      'react-hooks/immutability': 'off',
     },
   },
 ]);

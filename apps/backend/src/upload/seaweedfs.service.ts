@@ -6,6 +6,7 @@ import {
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Injectable } from '@nestjs/common';
+import { requireEnv } from '../config/env';
 
 @Injectable()
 export class SeaweedfsService {
@@ -14,12 +15,20 @@ export class SeaweedfsService {
   private filerUrl: string;
 
   constructor() {
+    const isProduction = process.env.NODE_ENV === 'production';
+    const accessKeyId = isProduction
+      ? requireEnv('SEAWEED_ACCESS_KEY')
+      : process.env.SEAWEED_ACCESS_KEY || 'admin';
+    const secretAccessKey = isProduction
+      ? requireEnv('SEAWEED_SECRET_KEY')
+      : process.env.SEAWEED_SECRET_KEY || 'admin123456';
+
     this.client = new S3Client({
       endpoint: process.env.SEAWEEDFS_S3_ENDPOINT || 'http://localhost:8333',
       region: process.env.SEAWEEDFS_S3_REGION || 'us-east-1',
       credentials: {
-        accessKeyId: process.env.SEAWEED_ACCESS_KEY || 'admin',
-        secretAccessKey: process.env.SEAWEED_SECRET_KEY || 'admin123456',
+        accessKeyId,
+        secretAccessKey,
       },
       forcePathStyle: true,
     });

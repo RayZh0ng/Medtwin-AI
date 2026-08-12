@@ -13,7 +13,6 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
     const pool = new Pool({
       connectionString: process.env.DATABASE_URL,
     });
-    // @ts-expect-error adapter-pg Pool type mismatch with @types/pg
     const adapter = new PrismaPg(pool);
     this.prisma = new PrismaClient({ adapter });
   }

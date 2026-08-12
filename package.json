@@ -2,6 +2,8 @@
   "name": "medtwin-ai",
   "private": true,
   "version": "0.0.0",
+  "license": "MIT",
+  "packageManager": "pnpm@10.14.0",
   "type": "module",
   "scripts": {
     "dev": "pnpm -C apps/frontend dev & pnpm -C apps/backend start:dev",
@@ -12,21 +14,30 @@
     "build:backend": "pnpm -C apps/backend build",
     "start:prod": "pnpm -C apps/backend start:prod",
     "lint": "pnpm -r lint",
+    "lint:fix": "pnpm -r lint:fix",
     "lint:frontend": "pnpm -C apps/frontend lint",
     "lint:backend": "pnpm -C apps/backend lint",
     "format": "prettier --write .",
     "typecheck": "pnpm -r typecheck",
     "typecheck:frontend": "pnpm -C apps/frontend typecheck",
     "typecheck:backend": "pnpm -C apps/backend typecheck",
+    "test": "pnpm -C apps/backend test --runInBand",
+    "test:e2e": "pnpm -C apps/backend test:e2e --runInBand",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "clean": "pnpm -r clean"
   },
   "devDependencies": {
-    "eslint-plugin-react-hooks": "^7.0.1",
-    "eslint-plugin-react-refresh": "^0.5.2",
-    "prettier": "^3.8.1",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.4",
+    "prettier": "^3.9.6",
     "typescript": "~5.9.3"
   },
   "pnpm": {
+    "overrides": {
+      "js-yaml": "5.2.3",
+      "rollup@<2.80.0": "2.80.0",
+      "undici@<6.28.0": "6.28.0"
+    },
     "onlyBuiltDependencies": [
       "@nestjs/core",
       "@swc/core"

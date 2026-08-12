@@ -8,11 +8,22 @@ pnpm-debug.log*
 lerna-debug.log*
 
 .pnpm-store
+.turbo
 
 node_modules
 dist
 dist-ssr
+coverage
+*.tsbuildinfo
+__pycache__/
+*.py[cod]
 *.local
+
+# Environment variables (only templates are committed)
+.env
+.env.*
+!.env.example
+!**/.env.example
 
 # Editor directories and files
 .vscode/*
@@ -25,5 +36,9 @@ dist-ssr
 *.sln
 *.sw?
 
-# Docker data
+# Local agent/editor configuration
+.cursor/
+
+# Docker runtime data
 apps/backend/docker/postgres/data/
+apps/backend/docker/redis/data/

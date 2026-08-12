@@ -7,7 +7,6 @@ describe('AppController', () => {
 
   beforeAll(async () => {
     app = await Test.createTestingModule({
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       controllers: [AppController],
       providers: [AppService],
     }).compile();

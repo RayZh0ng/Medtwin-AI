@@ -8,6 +8,13 @@ MedTwin AI 是一个基于 AI 的健康管理平台，包含前后端分离应�
 - 健康趋势与干预模拟
 - 医疗报告解析与问答
 
+> [!IMPORTANT]
+> 本项目仅用于学习、课程实践和技术演示，不是医疗器械，也不提供诊断、治疗或紧急医疗建议。AI 输出可能不准确，不能替代执业医务人员的判断。请勿向公开演示环境上传真实患者资料；如有紧急健康问题，请联系当地急救机构或专业医务人员。
+
+## 项目状态
+
+项目仍处于学习和实验阶段，不建议直接用于生产环境。公开部署者需要自行完成访问控制、隐私合规、安全评估、数据备份和第三方 AI 服务条款审查。
+
 本文档提供中文版的本地开发与生产部署教程（Linux + Nginx + PM2）。
 
 ## 1. 项目结构
@@ -49,7 +56,7 @@ psql --version
 ### 4.1 克隆并安装依赖
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/RayZh0ng/Medtwin-AI.git
 cd Medtwin-AI
 pnpm install
 ```
@@ -68,6 +75,12 @@ cp apps/backend/.env.example apps/backend/.env.development
 DATABASE_URL="postgresql://<db_user>:<url_encoded_password>@<db_host>:<db_port>/<db_name>"
 AI_API_KEY="<your_ai_api_key>"
 JWT_SECRET="<strong_random_secret>"
+```
+
+生成随机 JWT 密钥的示例：
+
+```bash
+openssl rand -base64 48
 ```
 
 2. 前端环境变量（开发）
@@ -173,7 +186,7 @@ npm i -g pnpm pm2
 sudo mkdir -p /srv/medtwin
 sudo chown -R $USER:$USER /srv/medtwin
 cd /srv/medtwin
-git clone <your-repo-url> Medtwin-AI
+git clone https://github.com/RayZh0ng/Medtwin-AI.git Medtwin-AI
 cd Medtwin-AI
 pnpm install --frozen-lockfile
 ```
@@ -321,3 +334,18 @@ location / {
 - 生产环境请使用高强度 `JWT_SECRET`，并定期轮换。
 - 上线前轮换所有历史泄露风险密钥（数据库、AI、对象存储）。
 - 建议仅开放 80/443，对数据库端口做白名单限制。
+
+## 11. 数据与隐私
+
+- 仓库中的 SQL 种子数据均应保持为明确的虚构演示数据。
+- 不要提交 PostgreSQL、Redis、对象存储或上传目录的运行数据。
+- 不要在 Issue、日志、截图或 Pull Request 中提交真实健康信息、访问令牌或连接字符串。
+- 公开部署前，请根据服务地区和实际使用场景完成隐私告知、用户同意、数据保留与删除机制设计。
+
+## 12. 参与贡献
+
+提交改动前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。安全问题请按照 [SECURITY.md](SECURITY.md) 私下报告，第三方资源信息见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。首次公开仓库前还必须完成 [OPEN_SOURCE_RELEASE.md](OPEN_SOURCE_RELEASE.md) 中的历史清理与凭据轮换。
+
+## 13. 开源许可证
+
+项目源代码采用 [MIT License](LICENSE)。仓库内字体等第三方资源继续适用其各自的许可证。

@@ -115,7 +115,7 @@ export class SymptomAnalysisService {
                 }
               : undefined,
         });
-        aiResult = result as Record<string, unknown>;
+        aiResult = result;
         riskLevel = (aiResult.risk_level as string) ?? riskLevel;
         suggestions = Array.isArray(aiResult.suggestions)
           ? (aiResult.suggestions as string[]).join('\n')
@@ -160,38 +160,45 @@ export class SymptomAnalysisService {
 
   async findDetail(id: number, userId: number): Promise<SymptomAnalysisDetailResponseDto> {
     const row = await this.findOne(id, userId);
-    return this.mapToDetailPayload(row as SymptomAnalysisRow);
+    return this.mapToDetailPayload(row);
   }
 
   private mapToDetailPayload(row: SymptomAnalysisRow): SymptomAnalysisDetailResponseDto {
-    const ai = row.ai_result && typeof row.ai_result === 'object' && !Array.isArray(row.ai_result)
-      ? (row.ai_result as Record<string, unknown>)
-      : {};
+    const ai =
+      row.ai_result && typeof row.ai_result === 'object' && !Array.isArray(row.ai_result)
+        ? (row.ai_result as Record<string, unknown>)
+        : {};
 
-    const rawList = (ai.possible_conditions ?? ai.possible_diseases) as unknown;
+    const rawList = ai.possible_conditions ?? ai.possible_diseases;
+    const toText = (value: unknown): string => {
+      if (typeof value === 'string') return value;
+      if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+      return '';
+    };
     const possible_conditions: PossibleConditionItemDto[] = [];
     if (Array.isArray(rawList)) {
       for (const item of rawList) {
         if (!item || typeof item !== 'object') continue;
         const o = item as Record<string, unknown>;
-        const name = o.name != null ? String(o.name) : '';
+        const name = toText(o.name);
         if (!name) continue;
-        const probability = typeof o.probability === 'number' ? o.probability : Number(o.probability) || 0;
-        const description = o.description != null ? String(o.description) : undefined;
+        const probability =
+          typeof o.probability === 'number' ? o.probability : Number(o.probability) || 0;
+        const description = toText(o.description) || undefined;
         possible_conditions.push({ name, probability, ...(description ? { description } : {}) });
       }
     }
 
     let suggestions_list: string[] = [];
     if (Array.isArray(ai.suggestions)) {
-      suggestions_list = (ai.suggestions as unknown[]).map((s) => String(s)).filter(Boolean);
+      suggestions_list = (ai.suggestions as unknown[]).map(toText).filter(Boolean);
     } else if (typeof ai.suggestions === 'string' && ai.suggestions.trim()) {
       suggestions_list = [ai.suggestions];
     }
 
     let recommended_actions: string[] = [];
     if (Array.isArray(ai.recommended_actions)) {
-      recommended_actions = (ai.recommended_actions as unknown[]).map((s) => String(s)).filter(Boolean);
+      recommended_actions = (ai.recommended_actions as unknown[]).map(toText).filter(Boolean);
     }
 
     return {
@@ -209,7 +216,7 @@ export class SymptomAnalysisService {
         possible_conditions,
         suggestions_list,
         recommended_actions,
-        raw: ai as Record<string, unknown>,
+        raw: ai,
       },
     };
   }

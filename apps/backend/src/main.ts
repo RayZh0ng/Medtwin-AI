@@ -1,7 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import * as express from 'express';
-import './config/env';
+import { getBooleanEnv } from './config/env';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
@@ -11,18 +11,26 @@ async function bootstrap() {
   app.use(express.urlencoded({ extended: true, limit: '50mb', parameterLimit: 50000 }));
   app.use(express.json({ limit: '50mb' }));
 
-  const config = new DocumentBuilder()
-    .setTitle('MedTwin API')
-    .setDescription('MedTwin API description')
-    .setVersion('1.0')
-    .addTag('MedTwin')
-    .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'JWT' }, 'bearer')
-    .build();
-  const documentFactory = () => SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api', app, documentFactory);
+  const isProduction = process.env.NODE_ENV === 'production';
+  if (getBooleanEnv('ENABLE_SWAGGER', !isProduction)) {
+    const config = new DocumentBuilder()
+      .setTitle('MedTwin API')
+      .setDescription('MedTwin API description')
+      .setVersion('1.0')
+      .addTag('MedTwin')
+      .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'JWT' }, 'bearer')
+      .build();
+    const documentFactory = () => SwaggerModule.createDocument(app, config);
+    SwaggerModule.setup('api', app, documentFactory);
+  }
 
-  // 启用 CORS
-  app.enableCors();
+  const corsOrigins = (process.env.CORS_ORIGINS ?? (isProduction ? '' : 'http://localhost:5173'))
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  if (corsOrigins.length > 0) {
+    app.enableCors({ origin: corsOrigins, credentials: true });
+  }
 
   // 全局 BigInt 序列化：将 bigint 转为 number
   const originalJson = JSON.stringify;
@@ -41,6 +49,7 @@ async function bootstrap() {
     );
   };
 
-  await app.listen(3010);
+  const port = Number(process.env.PORT ?? 3010);
+  await app.listen(port);
 }
 bootstrap();

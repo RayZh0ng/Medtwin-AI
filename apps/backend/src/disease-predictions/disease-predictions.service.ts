@@ -301,7 +301,7 @@ export class DiseasePredictionsService {
         heart_disease_risk: heartDiseaseRisk,
         hypertension_risk: hypertensionRisk,
         obesity_risk: obesityRisk,
-        input_data: inputForAi as object,
+        input_data: JSON.parse(JSON.stringify(inputForAi)) as Prisma.InputJsonValue,
         prediction_detail:
           predictionDetail === null
             ? null

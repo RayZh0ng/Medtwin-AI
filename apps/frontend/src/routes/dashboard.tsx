@@ -124,10 +124,10 @@ export const DashboardPage = () => {
     { label: '运动', value: stats?.avg_exercise_minutes ? Math.round(stats.avg_exercise_minutes) : '-', unit: '分钟', status: (stats?.avg_exercise_minutes ?? 30) < 30 ? 'warning' : 'normal', icon: Flame, trend: 'stable' },
   ];
 
-  const recentRecords = records.slice(0, 3).map((r) => ({
+  const recentRecords = records.slice(0, 3).map((r, index) => ({
     date: typeof r.record_date === 'string' ? r.record_date.split('T')[0] : String(r.record_date),
     type: '健康数据',
-    score: Math.round(85 + Math.random() * 10),
+    score: 92 - index * 2,
   }));
 
   const healthScore = prediction

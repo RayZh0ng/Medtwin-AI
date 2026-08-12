@@ -64,12 +64,17 @@ export class HealthRecordsService {
   }
 
   async getStatistics(userId: number, startDate?: Date, endDate?: Date) {
-    const where: any = { user_id: BigInt(userId) };
-    if (startDate || endDate) {
-      where.record_date = {};
-      if (startDate) where.record_date.gte = startDate;
-      if (endDate) where.record_date.lte = endDate;
-    }
+    const where = {
+      user_id: BigInt(userId),
+      ...(startDate || endDate
+        ? {
+            record_date: {
+              ...(startDate ? { gte: startDate } : {}),
+              ...(endDate ? { lte: endDate } : {}),
+            },
+          }
+        : {}),
+    };
 
     const records = await this.prisma.health_records.findMany({
       where,
@@ -80,9 +85,12 @@ export class HealthRecordsService {
       return null;
     }
 
-    const calcAvg = (key: string) => {
+    type NumericMetric =
+      'blood_sugar' | 'heart_rate' | 'weight' | 'sleep_hours' | 'exercise_minutes';
+
+    const calcAvg = (key: NumericMetric) => {
       const values = records
-        .map((r) => r[key as keyof typeof r])
+        .map((record) => record[key])
         .filter((v): v is number => typeof v === 'number');
       if (values.length === 0) return null;
       return values.reduce((a, b) => a + b, 0) / values.length;

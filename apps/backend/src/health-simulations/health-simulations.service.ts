@@ -1,4 +1,5 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Prisma } from '../../generated/prisma/client';
 import { AiPromptsService } from '../ai-prompts/ai-prompts.service';
 import { AIService } from '../ai/ai.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -198,8 +199,8 @@ export class HealthSimulationsService {
     return this.prisma.health_simulations.create({
       data: {
         user_id: BigInt(userId),
-        simulation_input: dto.input as object,
-        simulation_result: simulationResult as object,
+        simulation_input: JSON.parse(JSON.stringify(dto.input)) as Prisma.InputJsonValue,
+        simulation_result: JSON.parse(JSON.stringify(simulationResult)) as Prisma.InputJsonValue,
       },
     });
   }

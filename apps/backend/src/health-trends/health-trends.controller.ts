@@ -18,10 +18,7 @@ export class HealthTrendsController {
   @ApiQuery({ name: 'endDate', required: false, description: '结束日期 (YYYY-MM-DD)' })
   @ApiQuery({ name: 'predictDays', required: false, description: '预测天数 (7-365)', example: 30 })
   @ApiResponse({ status: 200, description: '返回趋势数据和预测结果' })
-  async getTrend(
-    @CurrentUser() user: CurrentUserPayload,
-    @Query() dto: GetHealthTrendDto,
-  ) {
+  async getTrend(@CurrentUser() user: CurrentUserPayload, @Query() dto: GetHealthTrendDto) {
     return this.healthTrendsService.getTrend(user.userId, dto);
   }
 }

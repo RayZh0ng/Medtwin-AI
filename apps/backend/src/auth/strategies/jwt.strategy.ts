@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
+import { requireEnv } from '../../config/env';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -8,11 +9,11 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: process.env.JWT_SECRET ?? 'MedTwin-AI-Secret-Key-2024',
+      secretOrKey: requireEnv('JWT_SECRET', 32),
     });
   }
 
-  async validate(payload: { sub: number; username: string; role: string }) {
+  validate(payload: { sub: number; username: string; role: string }) {
     return {
       userId: payload.sub,
       username: payload.username,

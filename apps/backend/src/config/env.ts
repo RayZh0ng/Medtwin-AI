@@ -22,3 +22,20 @@ export function loadEnv() {
 }
 
 loadEnv();
+
+export function requireEnv(name: string, minLength = 1): string {
+  const value = process.env[name]?.trim();
+  if (!value) {
+    throw new Error(`Missing required environment variable: ${name}`);
+  }
+  if (value.length < minLength) {
+    throw new Error(`${name} must contain at least ${minLength} characters`);
+  }
+  return value;
+}
+
+export function getBooleanEnv(name: string, fallback = false): boolean {
+  const value = process.env[name]?.trim().toLowerCase();
+  if (!value) return fallback;
+  return ['1', 'true', 'yes', 'on'].includes(value);
+}
